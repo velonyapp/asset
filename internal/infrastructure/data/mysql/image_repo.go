@@ -47,7 +47,6 @@ func (r *imageRepo) FindByID(ctx context.Context, imageID vo.ImageID) (*entity.I
 			id,
 			tags,
 			metadata,
-			source_object_key,
 			object_key,
 			state,
 			width,
@@ -88,7 +87,6 @@ func (r *imageRepo) FindByObjectKey(ctx context.Context, objectKey vo.ObjectKey)
 			id,
 			tags,
 			metadata,
-			source_object_key,
 			object_key,
 			state,
 			width,
@@ -153,7 +151,6 @@ func (r *imageRepo) Save(ctx context.Context, image *entity.Image) error {
 					id,
 					tags,
 					metadata,
-					source_object_key,
 					object_key,
 					state,
 					width,
@@ -163,7 +160,7 @@ func (r *imageRepo) Save(ctx context.Context, image *entity.Image) error {
 					update_time,
 					version
 				)
-				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 			`
 
 			metadata, err := json.Marshal(image.Metadata().Map())
@@ -180,7 +177,6 @@ func (r *imageRepo) Save(ctx context.Context, image *entity.Image) error {
 				image.ID().String(),
 				strings.Join(image.Tags().Strings(), ";"),
 				string(metadata),
-				image.SourceObjectKey().String(),
 				image.ObjectKey().String(),
 				image.State().String(),
 				image.Width().Int32(),
@@ -199,7 +195,7 @@ func (r *imageRepo) Save(ctx context.Context, image *entity.Image) error {
 				var mysqlErr *mysql.MySQLError
 				if errors.As(err, &mysqlErr) && mysqlErr.Number == 1062 {
 					switch {
-					case strings.Contains(mysqlErr.Message, "uq_images_object_keys"):
+					case strings.Contains(mysqlErr.Message, "uq_images_object_key"):
 						return repo.ErrObjectKeyAlreadyExists
 					}
 				}
@@ -265,25 +261,23 @@ func (r *imageRepo) Save(ctx context.Context, image *entity.Image) error {
 
 func scanRepoImage(scanner repoImageScanner) (*entity.Image, error) {
 	var (
-		idRaw              string
-		tagsRaw            string
-		metadataRaw        []byte
-		sourceObjectKeyRaw string
-		objectKeyRaw       string
-		stateRaw           string
-		widthRaw           int32
-		heightRaw          int32
-		formatRaw          string
-		createTimeRaw      time.Time
-		updateTimeRaw      time.Time
-		versionRaw         uint32
+		idRaw         string
+		tagsRaw       string
+		metadataRaw   []byte
+		objectKeyRaw  string
+		stateRaw      string
+		widthRaw      int32
+		heightRaw     int32
+		formatRaw     string
+		createTimeRaw time.Time
+		updateTimeRaw time.Time
+		versionRaw    uint32
 	)
 
 	if err := scanner.Scan(
 		&idRaw,
 		&tagsRaw,
 		&metadataRaw,
-		&sourceObjectKeyRaw,
 		&objectKeyRaw,
 		&stateRaw,
 		&widthRaw,
@@ -309,7 +303,6 @@ func scanRepoImage(scanner repoImageScanner) (*entity.Image, error) {
 	if err != nil {
 		return nil, err
 	}
-	sourceObjectKey, _ := vo.NewObjectKey(sourceObjectKeyRaw)
 	objectKey, _ := vo.NewObjectKey(objectKeyRaw)
 	state, _ := vo.NewImageState(stateRaw)
 	width, _ := vo.NewImageWidth(widthRaw)
@@ -323,7 +316,6 @@ func scanRepoImage(scanner repoImageScanner) (*entity.Image, error) {
 		id,
 		tags,
 		metadata,
-		sourceObjectKey,
 		objectKey,
 		state,
 		width,

@@ -20,11 +20,10 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	AssetService_GetImage_FullMethodName     = "/velony.asset.api.v1.AssetService/GetImage"
-	AssetService_CreateImage_FullMethodName  = "/velony.asset.api.v1.AssetService/CreateImage"
-	AssetService_DeleteImage_FullMethodName  = "/velony.asset.api.v1.AssetService/DeleteImage"
-	AssetService_ConfirmImage_FullMethodName = "/velony.asset.api.v1.AssetService/ConfirmImage"
-	AssetService_ProcessImage_FullMethodName = "/velony.asset.api.v1.AssetService/ProcessImage"
+	AssetService_GetImage_FullMethodName    = "/velony.asset.api.v1.AssetService/GetImage"
+	AssetService_CreateImage_FullMethodName = "/velony.asset.api.v1.AssetService/CreateImage"
+	AssetService_DeleteImage_FullMethodName = "/velony.asset.api.v1.AssetService/DeleteImage"
+	AssetService_UploadImage_FullMethodName = "/velony.asset.api.v1.AssetService/UploadImage"
 )
 
 // AssetServiceClient is the client API for AssetService service.
@@ -35,14 +34,12 @@ const (
 type AssetServiceClient interface {
 	// Retrieves an image by resource name.
 	GetImage(ctx context.Context, in *GetImageRequest, opts ...grpc.CallOption) (*Image, error)
-	// Creates a new image.
+	// Creates an image awaiting upload and returns a presigned upload URL.
 	CreateImage(ctx context.Context, in *CreateImageRequest, opts ...grpc.CallOption) (*Image, error)
 	// Deletes an image.
 	DeleteImage(ctx context.Context, in *DeleteImageRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
-	// Confirms an image after a successful upload.
-	ConfirmImage(ctx context.Context, in *ConfirmImageRequest, opts ...grpc.CallOption) (*Image, error)
-	// Processes an image.
-	ProcessImage(ctx context.Context, in *ProcessImageRequest, opts ...grpc.CallOption) (*Image, error)
+	// Uploads and processes an image using its presigned upload URL.
+	UploadImage(ctx context.Context, in *UploadImageRequest, opts ...grpc.CallOption) (*Image, error)
 }
 
 type assetServiceClient struct {
@@ -83,20 +80,10 @@ func (c *assetServiceClient) DeleteImage(ctx context.Context, in *DeleteImageReq
 	return out, nil
 }
 
-func (c *assetServiceClient) ConfirmImage(ctx context.Context, in *ConfirmImageRequest, opts ...grpc.CallOption) (*Image, error) {
+func (c *assetServiceClient) UploadImage(ctx context.Context, in *UploadImageRequest, opts ...grpc.CallOption) (*Image, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Image)
-	err := c.cc.Invoke(ctx, AssetService_ConfirmImage_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *assetServiceClient) ProcessImage(ctx context.Context, in *ProcessImageRequest, opts ...grpc.CallOption) (*Image, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Image)
-	err := c.cc.Invoke(ctx, AssetService_ProcessImage_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, AssetService_UploadImage_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -111,14 +98,12 @@ func (c *assetServiceClient) ProcessImage(ctx context.Context, in *ProcessImageR
 type AssetServiceServer interface {
 	// Retrieves an image by resource name.
 	GetImage(context.Context, *GetImageRequest) (*Image, error)
-	// Creates a new image.
+	// Creates an image awaiting upload and returns a presigned upload URL.
 	CreateImage(context.Context, *CreateImageRequest) (*Image, error)
 	// Deletes an image.
 	DeleteImage(context.Context, *DeleteImageRequest) (*emptypb.Empty, error)
-	// Confirms an image after a successful upload.
-	ConfirmImage(context.Context, *ConfirmImageRequest) (*Image, error)
-	// Processes an image.
-	ProcessImage(context.Context, *ProcessImageRequest) (*Image, error)
+	// Uploads and processes an image using its presigned upload URL.
+	UploadImage(context.Context, *UploadImageRequest) (*Image, error)
 	mustEmbedUnimplementedAssetServiceServer()
 }
 
@@ -138,11 +123,8 @@ func (UnimplementedAssetServiceServer) CreateImage(context.Context, *CreateImage
 func (UnimplementedAssetServiceServer) DeleteImage(context.Context, *DeleteImageRequest) (*emptypb.Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeleteImage not implemented")
 }
-func (UnimplementedAssetServiceServer) ConfirmImage(context.Context, *ConfirmImageRequest) (*Image, error) {
-	return nil, status.Error(codes.Unimplemented, "method ConfirmImage not implemented")
-}
-func (UnimplementedAssetServiceServer) ProcessImage(context.Context, *ProcessImageRequest) (*Image, error) {
-	return nil, status.Error(codes.Unimplemented, "method ProcessImage not implemented")
+func (UnimplementedAssetServiceServer) UploadImage(context.Context, *UploadImageRequest) (*Image, error) {
+	return nil, status.Error(codes.Unimplemented, "method UploadImage not implemented")
 }
 func (UnimplementedAssetServiceServer) mustEmbedUnimplementedAssetServiceServer() {}
 func (UnimplementedAssetServiceServer) testEmbeddedByValue()                      {}
@@ -219,38 +201,20 @@ func _AssetService_DeleteImage_Handler(srv interface{}, ctx context.Context, dec
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AssetService_ConfirmImage_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ConfirmImageRequest)
+func _AssetService_UploadImage_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UploadImageRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AssetServiceServer).ConfirmImage(ctx, in)
+		return srv.(AssetServiceServer).UploadImage(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AssetService_ConfirmImage_FullMethodName,
+		FullMethod: AssetService_UploadImage_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AssetServiceServer).ConfirmImage(ctx, req.(*ConfirmImageRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AssetService_ProcessImage_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ProcessImageRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AssetServiceServer).ProcessImage(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AssetService_ProcessImage_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AssetServiceServer).ProcessImage(ctx, req.(*ProcessImageRequest))
+		return srv.(AssetServiceServer).UploadImage(ctx, req.(*UploadImageRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -275,12 +239,8 @@ var AssetService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _AssetService_DeleteImage_Handler,
 		},
 		{
-			MethodName: "ConfirmImage",
-			Handler:    _AssetService_ConfirmImage_Handler,
-		},
-		{
-			MethodName: "ProcessImage",
-			Handler:    _AssetService_ProcessImage_Handler,
+			MethodName: "UploadImage",
+			Handler:    _AssetService_UploadImage_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

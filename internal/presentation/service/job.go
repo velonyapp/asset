@@ -34,26 +34,6 @@ func (s *Job) CreateImage(ctx context.Context, payload *v1.CreateImagePayload) e
 	return nil
 }
 
-func (s *Job) ConfirmImage(ctx context.Context, payload *v1.ConfirmImagePayload) error {
-	if _, err := command.Send(ctx, s.commandBus, command.ConfirmImage{
-		ImageID: payload.ImageId,
-	}); err != nil {
-		return err
-	}
-
-	return nil
-}
-
-func (s *Job) ProcessImage(ctx context.Context, payload *v1.ProcessImagePayload) error {
-	if _, err := command.Send(ctx, s.commandBus, command.ProcessImage{
-		ImageID: payload.ImageId,
-	}); err != nil {
-		return err
-	}
-
-	return nil
-}
-
 func (s *Job) DeleteImage(ctx context.Context, payload *v1.DeleteImagePayload) error {
 	if _, err := command.Send(ctx, s.commandBus, command.DeleteImage{
 		ImageID: payload.ImageId,

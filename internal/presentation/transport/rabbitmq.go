@@ -23,10 +23,8 @@ var (
 )
 
 const (
-	createImageQueue  = "asset.image.create"
-	confirmImageQueue = "asset.image.confirm"
-	processImageQueue = "asset.image.process"
-	deleteImageQueue  = "asset.image.delete"
+	createImageQueue = "asset.image.create"
+	deleteImageQueue = "asset.image.delete"
 )
 
 var _ transport.Server = (*RabbitMQConsumer)(nil)
@@ -69,12 +67,6 @@ func (rc *RabbitMQConsumer) registerConsumerMap(ctx context.Context) error {
 	if err := rc.registerConsumer(ctx, createImageQueue); err != nil {
 		errs = append(errs, err)
 	}
-	if err := rc.registerConsumer(ctx, confirmImageQueue); err != nil {
-		errs = append(errs, err)
-	}
-	if err := rc.registerConsumer(ctx, processImageQueue); err != nil {
-		errs = append(errs, err)
-	}
 	if err := rc.registerConsumer(ctx, deleteImageQueue); err != nil {
 		errs = append(errs, err)
 	}
@@ -95,24 +87,6 @@ func (rc *RabbitMQConsumer) handleMessage(ctx context.Context, queue string, dat
 		}
 
 		return rc.jobService.CreateImage(ctx, payload)
-
-	case confirmImageQueue:
-		payload := new(v1.ConfirmImagePayload)
-
-		if err := protojson.Unmarshal(data, payload); err != nil {
-			return ErrInvalidMessage
-		}
-
-		return rc.jobService.ConfirmImage(ctx, payload)
-
-	case processImageQueue:
-		payload := new(v1.ProcessImagePayload)
-
-		if err := protojson.Unmarshal(data, payload); err != nil {
-			return ErrInvalidMessage
-		}
-
-		return rc.jobService.ProcessImage(ctx, payload)
 
 	case deleteImageQueue:
 		payload := new(v1.DeleteImagePayload)

@@ -18,23 +18,20 @@ var _ = new(context.Context)
 
 const _ = http.SupportPackageIsVersion3
 
-const OperationAssetServiceConfirmImage = "/velony.asset.api.v1.AssetService/ConfirmImage"
 const OperationAssetServiceCreateImage = "/velony.asset.api.v1.AssetService/CreateImage"
 const OperationAssetServiceDeleteImage = "/velony.asset.api.v1.AssetService/DeleteImage"
 const OperationAssetServiceGetImage = "/velony.asset.api.v1.AssetService/GetImage"
-const OperationAssetServiceProcessImage = "/velony.asset.api.v1.AssetService/ProcessImage"
+const OperationAssetServiceUploadImage = "/velony.asset.api.v1.AssetService/UploadImage"
 
 type AssetServiceHTTPServer interface {
-	// ConfirmImage Confirms an image after a successful upload.
-	ConfirmImage(context.Context, *ConfirmImageRequest) (*Image, error)
-	// CreateImage Creates a new image.
+	// CreateImage Creates an image awaiting upload and returns a presigned upload URL.
 	CreateImage(context.Context, *CreateImageRequest) (*Image, error)
 	// DeleteImage Deletes an image.
 	DeleteImage(context.Context, *DeleteImageRequest) (*emptypb.Empty, error)
 	// GetImage Retrieves an image by resource name.
 	GetImage(context.Context, *GetImageRequest) (*Image, error)
-	// ProcessImage Processes an image.
-	ProcessImage(context.Context, *ProcessImageRequest) (*Image, error)
+	// UploadImage Uploads and processes an image using its presigned upload URL.
+	UploadImage(context.Context, *UploadImageRequest) (*Image, error)
 }
 
 func RegisterAssetServiceHTTPServer(s *http.Server, srv AssetServiceHTTPServer) {
@@ -42,8 +39,7 @@ func RegisterAssetServiceHTTPServer(s *http.Server, srv AssetServiceHTTPServer) 
 	r.Handle("GET", "/v1/{name:images/[^/]+}", _AssetService_GetImage0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/images", _AssetService_CreateImage0_HTTP_Handler(srv))
 	r.Handle("DELETE", "/v1/{name:images/[^/]+}", _AssetService_DeleteImage0_HTTP_Handler(srv))
-	r.Handle("POST", "/v1/{name:images/[^/]+}:confirm", _AssetService_ConfirmImage0_HTTP_Handler(srv))
-	r.Handle("POST", "/v1/{name:images/[^/]+}:process", _AssetService_ProcessImage0_HTTP_Handler(srv))
+	r.Handle("POST", "/v1/{name:images/[^/]+}:upload", _AssetService_UploadImage0_HTTP_Handler(srv))
 }
 
 func _AssetService_GetImage0_HTTP_Handler(srv AssetServiceHTTPServer) func(ctx http.Context) error {
@@ -112,40 +108,21 @@ func _AssetService_DeleteImage0_HTTP_Handler(srv AssetServiceHTTPServer) func(ct
 	}
 }
 
-func _AssetService_ConfirmImage0_HTTP_Handler(srv AssetServiceHTTPServer) func(ctx http.Context) error {
+func _AssetService_UploadImage0_HTTP_Handler(srv AssetServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in ConfirmImageRequest
-		if err := ctx.Bind(&in); err != nil {
+		var in UploadImageRequest
+		if err := ctx.Bind(&in.HttpBody); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationAssetServiceConfirmImage)
+		http.SetOperation(ctx, OperationAssetServiceUploadImage)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ConfirmImage(ctx, req.(*ConfirmImageRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*Image)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AssetService_ProcessImage0_HTTP_Handler(srv AssetServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in ProcessImageRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAssetServiceProcessImage)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ProcessImage(ctx, req.(*ProcessImageRequest))
+			return srv.UploadImage(ctx, req.(*UploadImageRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
@@ -157,16 +134,14 @@ func _AssetService_ProcessImage0_HTTP_Handler(srv AssetServiceHTTPServer) func(c
 }
 
 type AssetServiceHTTPClient interface {
-	// ConfirmImage Confirms an image after a successful upload.
-	ConfirmImage(ctx context.Context, req *ConfirmImageRequest, opts ...http.CallOption) (rsp *Image, err error)
-	// CreateImage Creates a new image.
+	// CreateImage Creates an image awaiting upload and returns a presigned upload URL.
 	CreateImage(ctx context.Context, req *CreateImageRequest, opts ...http.CallOption) (rsp *Image, err error)
 	// DeleteImage Deletes an image.
 	DeleteImage(ctx context.Context, req *DeleteImageRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
 	// GetImage Retrieves an image by resource name.
 	GetImage(ctx context.Context, req *GetImageRequest, opts ...http.CallOption) (rsp *Image, err error)
-	// ProcessImage Processes an image.
-	ProcessImage(ctx context.Context, req *ProcessImageRequest, opts ...http.CallOption) (rsp *Image, err error)
+	// UploadImage Uploads and processes an image using its presigned upload URL.
+	UploadImage(ctx context.Context, req *UploadImageRequest, opts ...http.CallOption) (rsp *Image, err error)
 }
 
 type AssetServiceHTTPClientImpl struct {
@@ -177,25 +152,7 @@ func NewAssetServiceHTTPClient(client *http.Client) AssetServiceHTTPClient {
 	return &AssetServiceHTTPClientImpl{client}
 }
 
-// ConfirmImage Confirms an image after a successful upload.
-func (c *AssetServiceHTTPClientImpl) ConfirmImage(ctx context.Context, in *ConfirmImageRequest, opts ...http.CallOption) (*Image, error) {
-	var out Image
-	pattern := "/v1/{name=images/*}:confirm"
-	path := http.BuildPath(pattern, in)
-	opts = append([]http.CallOption{
-		http.Accept("application/protojson"),
-		http.ContentType("application/protojson"),
-		http.Operation(OperationAssetServiceConfirmImage),
-		http.PathTemplate(pattern),
-	}, opts...)
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// CreateImage Creates a new image.
+// CreateImage Creates an image awaiting upload and returns a presigned upload URL.
 func (c *AssetServiceHTTPClientImpl) CreateImage(ctx context.Context, in *CreateImageRequest, opts ...http.CallOption) (*Image, error) {
 	var out Image
 	pattern := "/v1/images"
@@ -247,18 +204,18 @@ func (c *AssetServiceHTTPClientImpl) GetImage(ctx context.Context, in *GetImageR
 	return &out, nil
 }
 
-// ProcessImage Processes an image.
-func (c *AssetServiceHTTPClientImpl) ProcessImage(ctx context.Context, in *ProcessImageRequest, opts ...http.CallOption) (*Image, error) {
+// UploadImage Uploads and processes an image using its presigned upload URL.
+func (c *AssetServiceHTTPClientImpl) UploadImage(ctx context.Context, in *UploadImageRequest, opts ...http.CallOption) (*Image, error) {
 	var out Image
-	pattern := "/v1/{name=images/*}:process"
-	path := http.BuildPath(pattern, in)
+	pattern := "/v1/{name=images/*}:upload"
+	path := http.BuildPath(pattern, in, http.WithQueryParams(), http.WithOmitFields("httpBody"))
 	opts = append([]http.CallOption{
 		http.Accept("application/protojson"),
-		http.ContentType("application/protojson"),
-		http.Operation(OperationAssetServiceProcessImage),
+		http.ContentType(http.BodyContentType(in.HttpBody)),
+		http.Operation(OperationAssetServiceUploadImage),
 		http.PathTemplate(pattern),
 	}, opts...)
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	err := c.cc.Invoke(ctx, "POST", path, in.HttpBody, &out, opts...)
 	if err != nil {
 		return nil, err
 	}

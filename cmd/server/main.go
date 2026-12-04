@@ -104,6 +104,7 @@ func main() {
 
 	// App
 	app, cleanup, err := wireApp(
+		bc.Auth,
 		bc.Data,
 		bc.Transport,
 		logger,

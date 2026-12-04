@@ -10,24 +10,42 @@ import (
 	"github.com/velonyapp/asset/internal/domain/vo"
 )
 
-func TestImage_New_WhenObjectKeysEqual(t *testing.T) {
-	image, err := NewImage(
+func TestImage_New(t *testing.T) {
+	objectKey, _ := vo.NewObjectKey("image")
+	now := time.Now().UTC()
+	image := NewImage(
 		vo.Tags{},
 		vo.Metadata{},
-		vo.ObjectKey{},
-		vo.ObjectKey{},
+		objectKey,
 		vo.ImageWidth{},
 		vo.ImageHeight{},
 		vo.ImageFormatPNG,
-		time.Now().UTC(),
+		now,
 	)
 
-	if !errors.Is(err, ErrImageObjectKeysEqual) {
-		t.Fatalf("expected ErrImageObjectKeysEqual, got %v", err)
+	if !image.IsAwaitingUpload() {
+		t.Errorf("expected image to await upload, got %v", image.State())
 	}
 
-	if image != nil {
-		t.Error("expected no image")
+	if !image.ObjectKey().Equal(objectKey) {
+		t.Errorf("expected object key %v, got %v", objectKey, image.ObjectKey())
+	}
+
+	if !image.CreateTime().Equal(now) || !image.UpdateTime().Equal(now) {
+		t.Error("expected creation and update times to match the creation time")
+	}
+
+	events := image.PullEvents()
+	if len(events) != 1 {
+		t.Fatalf("expected 1 event, got %d", len(events))
+	}
+
+	created, ok := events[0].(event.ImageCreated)
+	if !ok {
+		t.Fatalf("expected ImageCreated, got %T", events[0])
+	}
+	if created.AggregateID() != image.ID().String() || !created.ObjectKey().Equal(objectKey) {
+		t.Error("expected creation event to identify the reserved image and object key")
 	}
 }
 
@@ -47,55 +65,38 @@ func TestImage_Transitions(t *testing.T) {
 		cases     []testCase
 	}{
 		{
-			name:      "ConfirmUpload",
-			can:       (*Image).CanConfirmUpload,
-			apply:     (*Image).ConfirmUpload,
+			name:      "StartUpload",
+			can:       (*Image).CanStartUpload,
+			apply:     (*Image).StartUpload,
 			nextState: vo.ImageStatePending,
-			wantEvent: reflect.TypeOf(event.ImageConfirmed{}),
 			cases: []testCase{
 				{"AwaitingUpload", vo.ImageStateAwaitingUpload, nil},
 				{"Pending", vo.ImageStatePending, ErrImageAlreadyPending},
-				{"Processing", vo.ImageStateProcessing, ErrImageProcessing},
 				{"Active", vo.ImageStateActive, ErrImageActive},
 				{"Deleted", vo.ImageStateDeleted, ErrImageDeleted},
 			},
 		},
 		{
-			name:      "StartProcessing",
-			can:       (*Image).CanStartProcessing,
-			apply:     (*Image).StartProcessing,
-			nextState: vo.ImageStateProcessing,
+			name:      "CancelUpload",
+			can:       (*Image).CanCancelUpload,
+			apply:     (*Image).CancelUpload,
+			nextState: vo.ImageStateAwaitingUpload,
 			cases: []testCase{
 				{"AwaitingUpload", vo.ImageStateAwaitingUpload, ErrImageNotPending},
 				{"Pending", vo.ImageStatePending, nil},
-				{"Processing", vo.ImageStateProcessing, ErrImageAlreadyProcessing},
-				{"Active", vo.ImageStateActive, ErrImageActive},
+				{"Active", vo.ImageStateActive, ErrImageNotPending},
 				{"Deleted", vo.ImageStateDeleted, ErrImageDeleted},
 			},
 		},
 		{
-			name:      "CancelProcessing",
-			can:       (*Image).CanCancelProcessing,
-			apply:     (*Image).CancelProcessing,
-			nextState: vo.ImageStatePending,
-			cases: []testCase{
-				{"AwaitingUpload", vo.ImageStateAwaitingUpload, ErrImageNotProcessing},
-				{"Pending", vo.ImageStatePending, ErrImageNotProcessing},
-				{"Processing", vo.ImageStateProcessing, nil},
-				{"Active", vo.ImageStateActive, ErrImageNotProcessing},
-				{"Deleted", vo.ImageStateDeleted, ErrImageDeleted},
-			},
-		},
-		{
-			name:      "CompleteProcessing",
-			can:       (*Image).CanCompleteProcessing,
-			apply:     (*Image).CompleteProcessing,
+			name:      "CompleteUpload",
+			can:       (*Image).CanCompleteUpload,
+			apply:     (*Image).CompleteUpload,
 			nextState: vo.ImageStateActive,
 			wantEvent: reflect.TypeOf(event.ImageActive{}),
 			cases: []testCase{
-				{"AwaitingUpload", vo.ImageStateAwaitingUpload, ErrImageNotProcessing},
-				{"Pending", vo.ImageStatePending, ErrImageNotProcessing},
-				{"Processing", vo.ImageStateProcessing, nil},
+				{"AwaitingUpload", vo.ImageStateAwaitingUpload, ErrImageNotPending},
+				{"Pending", vo.ImageStatePending, nil},
 				{"Active", vo.ImageStateActive, ErrImageAlreadyActive},
 				{"Deleted", vo.ImageStateDeleted, ErrImageDeleted},
 			},
@@ -109,7 +110,6 @@ func TestImage_Transitions(t *testing.T) {
 			cases: []testCase{
 				{"AwaitingUpload", vo.ImageStateAwaitingUpload, nil},
 				{"Pending", vo.ImageStatePending, nil},
-				{"Processing", vo.ImageStateProcessing, nil},
 				{"Active", vo.ImageStateActive, nil},
 				{"Deleted", vo.ImageStateDeleted, ErrImageAlreadyDeleted},
 			},
@@ -124,7 +124,6 @@ func TestImage_Transitions(t *testing.T) {
 						vo.ImageID{},
 						vo.Tags{},
 						vo.Metadata{},
-						vo.ObjectKey{},
 						vo.ObjectKey{},
 						tc.state,
 						vo.ImageWidth{},
@@ -230,7 +229,6 @@ func TestImage_PullEvents(t *testing.T) {
 		vo.Tags{},
 		vo.Metadata{},
 		vo.ObjectKey{},
-		vo.ObjectKey{},
 		vo.ImageStatePending,
 		vo.ImageWidth{},
 		vo.ImageHeight{},
@@ -264,7 +262,6 @@ func TestImage_PullEvents_WhenMultipleEvents(t *testing.T) {
 		vo.Tags{},
 		vo.Metadata{},
 		vo.ObjectKey{},
-		vo.ObjectKey{},
 		vo.ImageStateAwaitingUpload,
 		vo.ImageWidth{},
 		vo.ImageHeight{},
@@ -276,17 +273,12 @@ func TestImage_PullEvents_WhenMultipleEvents(t *testing.T) {
 
 	now := time.Now().UTC()
 
-	err := image.ConfirmUpload(now)
+	err := image.StartUpload(now)
 	if err != nil {
 		t.Fatalf("expected no error, got %v", err)
 	}
 
-	err = image.StartProcessing(now)
-	if err != nil {
-		t.Fatalf("expected no error, got %v", err)
-	}
-
-	err = image.CompleteProcessing(now)
+	err = image.CompleteUpload(now)
 	if err != nil {
 		t.Fatalf("expected no error, got %v", err)
 	}
@@ -298,20 +290,16 @@ func TestImage_PullEvents_WhenMultipleEvents(t *testing.T) {
 
 	events := image.PullEvents()
 
-	if len(events) != 3 {
-		t.Fatalf("expected 3 events, got %d", len(events))
+	if len(events) != 2 {
+		t.Fatalf("expected 2 events, got %d", len(events))
 	}
 
-	if _, ok := events[0].(event.ImageConfirmed); !ok {
-		t.Errorf("expected ImageConfirmed, got %T", events[0])
+	if _, ok := events[0].(event.ImageActive); !ok {
+		t.Errorf("expected ImageActive, got %T", events[0])
 	}
 
-	if _, ok := events[1].(event.ImageActive); !ok {
-		t.Errorf("expected ImageActive, got %T", events[1])
-	}
-
-	if _, ok := events[2].(event.ImageDeleted); !ok {
-		t.Errorf("expected ImageDeleted, got %T", events[2])
+	if _, ok := events[1].(event.ImageDeleted); !ok {
+		t.Errorf("expected ImageDeleted, got %T", events[1])
 	}
 
 	if events := image.PullEvents(); len(events) != 0 {
@@ -320,29 +308,23 @@ func TestImage_PullEvents_WhenMultipleEvents(t *testing.T) {
 }
 
 func TestImage_MarkPersisted(t *testing.T) {
-	sourceObjectKey, _ := vo.NewObjectKey("source")
 	objectKey, _ := vo.NewObjectKey("image")
 	now := time.Now().UTC()
 
-	image, err := NewImage(
+	image := NewImage(
 		vo.Tags{},
 		vo.Metadata{},
-		sourceObjectKey,
 		objectKey,
 		vo.ImageWidth{},
 		vo.ImageHeight{},
 		vo.ImageFormatPNG,
 		now,
 	)
-	if err != nil {
-		t.Fatalf("expected no error, got %v", err)
-	}
-
 	if image.Version() != 0 || !image.IsNew() || !image.IsDirty() {
 		t.Error("expected new image to be new and dirty at version zero")
 	}
 
-	err = image.ConfirmUpload(now)
+	err := image.StartUpload(now)
 	if err != nil {
 		t.Fatalf("expected no error, got %v", err)
 	}
@@ -357,7 +339,7 @@ func TestImage_MarkPersisted(t *testing.T) {
 		t.Error("expected persisted image to be clean at version zero")
 	}
 
-	err = image.StartProcessing(now)
+	err = image.CancelUpload(now)
 	if err != nil {
 		t.Fatalf("expected no error, got %v", err)
 	}
@@ -366,7 +348,7 @@ func TestImage_MarkPersisted(t *testing.T) {
 		t.Error("expected first change after persistence to advance version and mark image dirty")
 	}
 
-	err = image.CancelProcessing(now)
+	err = image.StartUpload(now)
 	if err != nil {
 		t.Fatalf("expected no error, got %v", err)
 	}
@@ -381,7 +363,7 @@ func TestImage_MarkPersisted(t *testing.T) {
 		t.Error("expected persistence to clear flags and preserve version")
 	}
 
-	err = image.StartProcessing(now)
+	err = image.CompleteUpload(now)
 	if err != nil {
 		t.Fatalf("expected no error, got %v", err)
 	}

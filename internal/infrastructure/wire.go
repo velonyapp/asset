@@ -1,6 +1,7 @@
 package infrastructure
 
 import (
+	"github.com/velonyapp/asset/internal/infrastructure/auth"
 	"github.com/velonyapp/asset/internal/infrastructure/data/mysql"
 	"github.com/velonyapp/asset/internal/infrastructure/data/s3"
 	"github.com/velonyapp/asset/internal/infrastructure/messaging/protobuf"
@@ -10,16 +11,14 @@ import (
 )
 
 var ProviderSet = wire.NewSet(
+	auth.NewUploadTokenManager,
 	processing.NewImageProcessor,
 	mysql.NewConnection,
 	mysql.NewUnitOfWork,
 	mysql.NewImageRepo,
 	mysql.NewImageQuery,
 	mysql.NewEventPublisher,
-	mysql.NewJobPublisher,
 	s3.NewClient,
 	s3.NewStorage,
-	s3.NewSourceObjectKeyGenerator,
 	protobuf.NewEventEncoder,
-	protobuf.NewJobEncoder,
 )

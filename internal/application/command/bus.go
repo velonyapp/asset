@@ -9,16 +9,14 @@ import (
 
 func NewBus(
 	createImageHandler CreateImageHandler,
-	confirmImageHandler ConfirmImageHandler,
-	processImageHandler ProcessImageHandler,
 	deleteImageHandler DeleteImageHandler,
+	uploadImageHandler UploadImageHandler,
 ) *Bus {
 	bus := &Bus{}
 
 	Register(bus, createImageHandler)
-	Register(bus, confirmImageHandler)
-	Register(bus, processImageHandler)
 	Register(bus, deleteImageHandler)
+	Register(bus, uploadImageHandler)
 
 	return bus
 }

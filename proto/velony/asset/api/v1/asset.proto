@@ -6,8 +6,8 @@ package velony.asset.api.v1;
 import "google/api/annotations.proto";
 import "google/api/client.proto";
 import "google/api/field_behavior.proto";
+import "google/api/httpbody.proto";
 import "google/api/resource.proto";
-import "google/protobuf/duration.proto";
 import "google/protobuf/empty.proto";
 import "google/protobuf/timestamp.proto";
 
@@ -25,7 +25,7 @@ service AssetService {
     option (google.api.method_signature) = "name";
   }
 
-  // Creates a new image.
+  // Creates an image awaiting upload and returns a presigned upload URL.
   rpc CreateImage(CreateImageRequest) returns (Image) {
     option (google.api.http) = {
       post: "/v1/images"
@@ -42,19 +42,11 @@ service AssetService {
     option (google.api.method_signature) = "name";
   }
 
-  // Confirms an image after a successful upload.
-  rpc ConfirmImage(ConfirmImageRequest) returns (Image) {
+  // Uploads and processes an image using its presigned upload URL.
+  rpc UploadImage(UploadImageRequest) returns (Image) {
     option (google.api.http) = {
-      post: "/v1/{name=images/*}:confirm"
-      body: "*"
-    };
-  }
-
-  // Processes an image.
-  rpc ProcessImage(ProcessImageRequest) returns (Image) {
-    option (google.api.http) = {
-      post: "/v1/{name=images/*}:process"
-      body: "*"
+      post: "/v1/{name=images/*}:upload"
+      body: "http_body"
     };
   }
 }
@@ -68,14 +60,11 @@ message Image {
     // The image is awaiting an upload.
     AWAITING_UPLOAD = 1;
 
-    // The image is awaiting processing.
+    // The uploaded image is being processed.
     PENDING = 2;
 
-    // The image is being processed.
-    PROCESSING = 3;
-
     // The image is active.
-    ACTIVE = 4;
+    ACTIVE = 3;
   }
 
   // The encoding format of an image.
@@ -156,12 +145,12 @@ message Image {
     (google.api.field_behavior) = OUTPUT_ONLY
   ];
 
-  // The URL to upload the image, if available.
+  // The URL to upload raw image bytes, if the image is awaiting upload.
   optional string upload_url = 10 [
     (google.api.field_behavior) = OUTPUT_ONLY
   ];
 
-  // The URL to download the image, if available.
+  // The URL to download the image, if the image is active.
   optional string download_url = 11 [
     (google.api.field_behavior) = OUTPUT_ONLY
   ];
@@ -198,8 +187,8 @@ message DeleteImageRequest {
   ];
 }
 
-message ConfirmImageRequest {
-  // The image to confirm.
+message UploadImageRequest {
+  // The image to upload.
   //
   // Format: `images/{image}`
   string name = 1 [
@@ -208,16 +197,8 @@ message ConfirmImageRequest {
     type: "api.velony.app/Image"
     }
   ];
-}
-
-message ProcessImageRequest {
-  // The image to process.
-  //
-  // Format: `images/{image}`
-  string name = 1 [
-    (google.api.field_behavior) = REQUIRED,
-    (google.api.resource_reference) = {
-    type: "api.velony.app/Image"
-    }
+  // The raw image bytes and their content type.
+  google.api.HttpBody http_body = 2 [
+    (google.api.field_behavior) = REQUIRED
   ];
 }

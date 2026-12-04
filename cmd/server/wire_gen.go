@@ -12,6 +12,7 @@ import (
 	"github.com/velonyapp/asset/internal/application/domainevent"
 	"github.com/velonyapp/asset/internal/application/query"
 	"github.com/velonyapp/asset/internal/conf"
+	"github.com/velonyapp/asset/internal/infrastructure/auth"
 	"github.com/velonyapp/asset/internal/infrastructure/data/mysql"
 	"github.com/velonyapp/asset/internal/infrastructure/data/s3"
 	"github.com/velonyapp/asset/internal/infrastructure/messaging/protobuf"
@@ -29,7 +30,7 @@ import (
 // Injectors from wire.go:
 
 // wireApp init kratos application.
-func wireApp(data *conf.Data, confTransport *conf.Transport, logger *slog.Logger) (*kratos.App, func(), error) {
+func wireApp(confAuth *conf.Auth, data *conf.Data, confTransport *conf.Transport, logger *slog.Logger) (*kratos.App, func(), error) {
 	db, err := mysql.NewConnection(data, logger)
 	if err != nil {
 		return nil, nil, err
@@ -37,12 +38,9 @@ func wireApp(data *conf.Data, confTransport *conf.Transport, logger *slog.Logger
 	eventEncoder := protobuf.NewEventEncoder()
 	eventPublisher := mysql.NewEventPublisher(db, eventEncoder, logger)
 	imageCreatedHandler := domainevent.NewImageCreatedHandler(eventPublisher)
-	jobEncoder := protobuf.NewJobEncoder()
-	jobPublisher := mysql.NewJobPublisher(db, jobEncoder, logger)
-	imageConfirmedHandler := domainevent.NewImageConfirmedHandler(jobPublisher)
 	imageActiveHandler := domainevent.NewImageActiveHandler(eventPublisher)
 	imageDeletedHandler := domainevent.NewImageDeletedHandler(eventPublisher)
-	dispatcher := domainevent.NewDispatcher(imageCreatedHandler, imageConfirmedHandler, imageActiveHandler, imageDeletedHandler)
+	dispatcher := domainevent.NewDispatcher(imageCreatedHandler, imageActiveHandler, imageDeletedHandler)
 	image := mysql.NewImageRepo(db, dispatcher, logger)
 	unitOfWork := mysql.NewUnitOfWork(db)
 	client, err := s3.NewClient(data, logger)
@@ -50,15 +48,14 @@ func wireApp(data *conf.Data, confTransport *conf.Transport, logger *slog.Logger
 		return nil, nil, err
 	}
 	storage := s3.NewStorage(client, data, logger)
-	sourceObjectKeyGenerator := s3.NewSourceObjectKeyGenerator(logger)
-	createImageHandler := command.NewCreateImageHandler(image, unitOfWork, storage, sourceObjectKeyGenerator)
-	confirmImageHandler := command.NewConfirmImageHandler(image, unitOfWork, storage)
-	imageProcessor := processing.NewImageProcessor(logger)
-	processImageHandler := command.NewProcessImageHandler(image, unitOfWork, storage, imageProcessor)
+	uploadTokenManager := auth.NewUploadTokenManager(confAuth)
+	createImageHandler := command.NewCreateImageHandler(image, unitOfWork, storage, uploadTokenManager)
 	deleteImageHandler := command.NewDeleteImageHandler(image, unitOfWork, storage)
-	bus := command.NewBus(createImageHandler, confirmImageHandler, processImageHandler, deleteImageHandler)
+	imageProcessor := processing.NewImageProcessor(logger)
+	uploadImageHandler := command.NewUploadImageHandler(image, unitOfWork, storage, imageProcessor, uploadTokenManager)
+	bus := command.NewBus(createImageHandler, deleteImageHandler, uploadImageHandler)
 	queryImage := mysql.NewImageQuery(db, logger)
-	getImageHandler := query.NewGetImageHandler(queryImage, storage)
+	getImageHandler := query.NewGetImageHandler(queryImage, storage, uploadTokenManager)
 	queryBus := query.NewBus(getImageHandler)
 	api := service.NewAPI(bus, queryBus)
 	tracing := middleware.NewTracing()

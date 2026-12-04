@@ -22,11 +22,6 @@ func TestNewImageState(t *testing.T) {
 			expected: ImageStatePending,
 		},
 		{
-			name:     "processing",
-			value:    "PROCESSING",
-			expected: ImageStateProcessing,
-		},
-		{
 			name:     "active",
 			value:    "ACTIVE",
 			expected: ImageStateActive,
@@ -53,14 +48,18 @@ func TestNewImageState(t *testing.T) {
 }
 
 func TestNewImageState_WhenInvalid(t *testing.T) {
-	state, err := NewImageState("INVALID")
+	for _, value := range []string{"INVALID", "PROCESSING"} {
+		t.Run(value, func(t *testing.T) {
+			state, err := NewImageState(value)
 
-	if !errors.Is(err, ErrImageStateInvalid) {
-		t.Fatalf("expected ErrImageStateInvalid, got %v", err)
-	}
+			if !errors.Is(err, ErrImageStateInvalid) {
+				t.Fatalf("expected ErrImageStateInvalid, got %v", err)
+			}
 
-	if state != "" {
-		t.Errorf("expected empty state, got %s", state)
+			if state != "" {
+				t.Errorf("expected empty state, got %s", state)
+			}
+		})
 	}
 }
 

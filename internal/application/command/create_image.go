@@ -34,23 +34,23 @@ func (CreateImage) resultType() CreateImageResult {
 type CreateImageHandler Handler[CreateImage, CreateImageResult]
 
 type createImageHandler struct {
-	imageRepo                repo.Image
-	unitOfWork               port.UnitOfWork
-	storage                  port.Storage
-	sourceObjectKeyGenerator port.SourceObjectKeyGenerator
+	imageRepo          repo.Image
+	unitOfWork         port.UnitOfWork
+	storage            port.Storage
+	uploadTokenManager port.UploadTokenManager
 }
 
 func NewCreateImageHandler(
 	imageRepo repo.Image,
 	unitOfWork port.UnitOfWork,
 	storage port.Storage,
-	sourceObjectKeyGenerator port.SourceObjectKeyGenerator,
+	uploadTokenManager port.UploadTokenManager,
 ) CreateImageHandler {
 	return &createImageHandler{
-		imageRepo:                imageRepo,
-		unitOfWork:               unitOfWork,
-		storage:                  storage,
-		sourceObjectKeyGenerator: sourceObjectKeyGenerator,
+		imageRepo:          imageRepo,
+		unitOfWork:         unitOfWork,
+		storage:            storage,
+		uploadTokenManager: uploadTokenManager,
 	}
 }
 
@@ -85,29 +85,17 @@ func (h *createImageHandler) Handle(
 		return CreateImageResult{}, err
 	}
 
-	sourceObjectKey, err := h.sourceObjectKeyGenerator.Generate(ctx)
-	if err != nil {
-		return CreateImageResult{}, err
-	}
-
-	image, err := entity.NewImage(
+	image := entity.NewImage(
 		tags,
 		metadata,
-		sourceObjectKey,
 		objectKey,
 		width,
 		height,
 		format,
 		now,
 	)
-	if err != nil {
-		return CreateImageResult{}, err
-	}
 
-	url, err := h.storage.PresignPut(ctx,
-		sourceObjectKey,
-		common.PresignTTL,
-	)
+	url, err := h.uploadTokenManager.Generate(ctx, image.ID())
 	if err != nil {
 		return CreateImageResult{}, err
 	}
@@ -144,10 +132,7 @@ func (h *createImageHandler) Handle(
 		uploadURL = nil
 
 		if image.IsAwaitingUpload() {
-			url, err := h.storage.PresignPut(ctx,
-				image.SourceObjectKey(),
-				common.PresignTTL,
-			)
+			url, err := h.uploadTokenManager.Generate(ctx, image.ID())
 			if err != nil {
 				return CreateImageResult{}, err
 			}

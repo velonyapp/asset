@@ -8,9 +8,9 @@ package apiv1
 
 import (
 	_ "google.golang.org/genproto/googleapis/api/annotations"
+	httpbody "google.golang.org/genproto/googleapis/api/httpbody"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
-	_ "google.golang.org/protobuf/types/known/durationpb"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
@@ -33,12 +33,10 @@ const (
 	Image_STATE_UNSPECIFIED Image_State = 0
 	// The image is awaiting an upload.
 	Image_AWAITING_UPLOAD Image_State = 1
-	// The image is awaiting processing.
+	// The uploaded image is being processed.
 	Image_PENDING Image_State = 2
-	// The image is being processed.
-	Image_PROCESSING Image_State = 3
 	// The image is active.
-	Image_ACTIVE Image_State = 4
+	Image_ACTIVE Image_State = 3
 )
 
 // Enum value maps for Image_State.
@@ -47,15 +45,13 @@ var (
 		0: "STATE_UNSPECIFIED",
 		1: "AWAITING_UPLOAD",
 		2: "PENDING",
-		3: "PROCESSING",
-		4: "ACTIVE",
+		3: "ACTIVE",
 	}
 	Image_State_value = map[string]int32{
 		"STATE_UNSPECIFIED": 0,
 		"AWAITING_UPLOAD":   1,
 		"PENDING":           2,
-		"PROCESSING":        3,
-		"ACTIVE":            4,
+		"ACTIVE":            3,
 	}
 )
 
@@ -169,9 +165,9 @@ type Image struct {
 	Format Image_Format `protobuf:"varint,8,opt,name=format,proto3,enum=velony.asset.api.v1.Image_Format" json:"format,omitempty"`
 	// The time when the image was created.
 	CreateTime *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
-	// The URL to upload the image, if available.
+	// The URL to upload raw image bytes, if the image is awaiting upload.
 	UploadUrl *string `protobuf:"bytes,10,opt,name=upload_url,json=uploadUrl,proto3,oneof" json:"upload_url,omitempty"`
-	// The URL to download the image, if available.
+	// The URL to download the image, if the image is active.
 	DownloadUrl   *string `protobuf:"bytes,11,opt,name=download_url,json=downloadUrl,proto3,oneof" json:"download_url,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -423,30 +419,32 @@ func (x *DeleteImageRequest) GetName() string {
 	return ""
 }
 
-type ConfirmImageRequest struct {
+type UploadImageRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The image to confirm.
+	// The image to upload.
 	//
 	// Format: `images/{image}`
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The raw image bytes and their content type.
+	HttpBody      *httpbody.HttpBody `protobuf:"bytes,2,opt,name=http_body,json=httpBody,proto3" json:"http_body,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ConfirmImageRequest) Reset() {
-	*x = ConfirmImageRequest{}
+func (x *UploadImageRequest) Reset() {
+	*x = UploadImageRequest{}
 	mi := &file_velony_asset_api_v1_asset_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ConfirmImageRequest) String() string {
+func (x *UploadImageRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ConfirmImageRequest) ProtoMessage() {}
+func (*UploadImageRequest) ProtoMessage() {}
 
-func (x *ConfirmImageRequest) ProtoReflect() protoreflect.Message {
+func (x *UploadImageRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_velony_asset_api_v1_asset_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -458,70 +456,30 @@ func (x *ConfirmImageRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ConfirmImageRequest.ProtoReflect.Descriptor instead.
-func (*ConfirmImageRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use UploadImageRequest.ProtoReflect.Descriptor instead.
+func (*UploadImageRequest) Descriptor() ([]byte, []int) {
 	return file_velony_asset_api_v1_asset_proto_rawDescGZIP(), []int{4}
 }
 
-func (x *ConfirmImageRequest) GetName() string {
+func (x *UploadImageRequest) GetName() string {
 	if x != nil {
 		return x.Name
 	}
 	return ""
 }
 
-type ProcessImageRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The image to process.
-	//
-	// Format: `images/{image}`
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ProcessImageRequest) Reset() {
-	*x = ProcessImageRequest{}
-	mi := &file_velony_asset_api_v1_asset_proto_msgTypes[5]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ProcessImageRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ProcessImageRequest) ProtoMessage() {}
-
-func (x *ProcessImageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_asset_api_v1_asset_proto_msgTypes[5]
+func (x *UploadImageRequest) GetHttpBody() *httpbody.HttpBody {
 	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
+		return x.HttpBody
 	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ProcessImageRequest.ProtoReflect.Descriptor instead.
-func (*ProcessImageRequest) Descriptor() ([]byte, []int) {
-	return file_velony_asset_api_v1_asset_proto_rawDescGZIP(), []int{5}
-}
-
-func (x *ProcessImageRequest) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
+	return nil
 }
 
 var File_velony_asset_api_v1_asset_proto protoreflect.FileDescriptor
 
 const file_velony_asset_api_v1_asset_proto_rawDesc = "" +
 	"\n" +
-	"\x1fvelony/asset/api/v1/asset.proto\x12\x13velony.asset.api.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xcf\x06\n" +
+	"\x1fvelony/asset/api/v1/asset.proto\x12\x13velony.asset.api.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/httpbody.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xbf\x06\n" +
 	"\x05Image\x12\x17\n" +
 	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12\x1a\n" +
 	"\x04tags\x18\x02 \x03(\tB\x06\xe0A\x02\xe0A\x05R\x04tags\x12L\n" +
@@ -540,15 +498,13 @@ const file_velony_asset_api_v1_asset_proto_rawDesc = "" +
 	"\fdownload_url\x18\v \x01(\tB\x03\xe0A\x03H\x01R\vdownloadUrl\x88\x01\x01\x1a;\n" +
 	"\rMetadataEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\\\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"L\n" +
 	"\x05State\x12\x15\n" +
 	"\x11STATE_UNSPECIFIED\x10\x00\x12\x13\n" +
 	"\x0fAWAITING_UPLOAD\x10\x01\x12\v\n" +
-	"\aPENDING\x10\x02\x12\x0e\n" +
+	"\aPENDING\x10\x02\x12\n" +
 	"\n" +
-	"PROCESSING\x10\x03\x12\n" +
-	"\n" +
-	"\x06ACTIVE\x10\x04\"G\n" +
+	"\x06ACTIVE\x10\x03\"G\n" +
 	"\x06Format\x12\x16\n" +
 	"\x12FORMAT_UNSPECIFIED\x10\x00\x12\b\n" +
 	"\x04JPEG\x10\x01\x12\a\n" +
@@ -565,20 +521,17 @@ const file_velony_asset_api_v1_asset_proto_rawDesc = "" +
 	"\x05image\x18\x01 \x01(\v2\x1a.velony.asset.api.v1.ImageB\x03\xe0A\x02R\x05image\"F\n" +
 	"\x12DeleteImageRequest\x120\n" +
 	"\x04name\x18\x01 \x01(\tB\x1c\xe0A\x02\xfaA\x16\n" +
-	"\x14api.velony.app/ImageR\x04name\"G\n" +
-	"\x13ConfirmImageRequest\x120\n" +
+	"\x14api.velony.app/ImageR\x04name\"~\n" +
+	"\x12UploadImageRequest\x120\n" +
 	"\x04name\x18\x01 \x01(\tB\x1c\xe0A\x02\xfaA\x16\n" +
-	"\x14api.velony.app/ImageR\x04name\"G\n" +
-	"\x13ProcessImageRequest\x120\n" +
-	"\x04name\x18\x01 \x01(\tB\x1c\xe0A\x02\xfaA\x16\n" +
-	"\x14api.velony.app/ImageR\x04name2\xfa\x04\n" +
+	"\x14api.velony.app/ImageR\x04name\x126\n" +
+	"\thttp_body\x18\x02 \x01(\v2\x14.google.api.HttpBodyB\x03\xe0A\x02R\bhttpBody2\x82\x04\n" +
 	"\fAssetService\x12p\n" +
 	"\bGetImage\x12$.velony.asset.api.v1.GetImageRequest\x1a\x1a.velony.asset.api.v1.Image\"\"\xdaA\x04name\x82\xd3\xe4\x93\x02\x15\x12\x13/v1/{name=images/*}\x12u\n" +
 	"\vCreateImage\x12'.velony.asset.api.v1.CreateImageRequest\x1a\x1a.velony.asset.api.v1.Image\"!\xdaA\x05image\x82\xd3\xe4\x93\x02\x13:\x05image\"\n" +
 	"/v1/images\x12r\n" +
-	"\vDeleteImage\x12'.velony.asset.api.v1.DeleteImageRequest\x1a\x16.google.protobuf.Empty\"\"\xdaA\x04name\x82\xd3\xe4\x93\x02\x15*\x13/v1/{name=images/*}\x12|\n" +
-	"\fConfirmImage\x12(.velony.asset.api.v1.ConfirmImageRequest\x1a\x1a.velony.asset.api.v1.Image\"&\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/v1/{name=images/*}:confirm\x12|\n" +
-	"\fProcessImage\x12(.velony.asset.api.v1.ProcessImageRequest\x1a\x1a.velony.asset.api.v1.Image\"&\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/v1/{name=images/*}:process\x1a\x11\xcaA\x0eapi.velony.appB-Z+github.com/velonyapp/asset/gen/api/v1;apiv1b\x06proto3"
+	"\vDeleteImage\x12'.velony.asset.api.v1.DeleteImageRequest\x1a\x16.google.protobuf.Empty\"\"\xdaA\x04name\x82\xd3\xe4\x93\x02\x15*\x13/v1/{name=images/*}\x12\x81\x01\n" +
+	"\vUploadImage\x12'.velony.asset.api.v1.UploadImageRequest\x1a\x1a.velony.asset.api.v1.Image\"-\x82\xd3\xe4\x93\x02':\thttp_body\"\x1a/v1/{name=images/*}:upload\x1a\x11\xcaA\x0eapi.velony.appB-Z+github.com/velonyapp/asset/gen/api/v1;apiv1b\x06proto3"
 
 var (
 	file_velony_asset_api_v1_asset_proto_rawDescOnce sync.Once
@@ -593,7 +546,7 @@ func file_velony_asset_api_v1_asset_proto_rawDescGZIP() []byte {
 }
 
 var file_velony_asset_api_v1_asset_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_velony_asset_api_v1_asset_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_velony_asset_api_v1_asset_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_velony_asset_api_v1_asset_proto_goTypes = []any{
 	(Image_State)(0),              // 0: velony.asset.api.v1.Image.State
 	(Image_Format)(0),             // 1: velony.asset.api.v1.Image.Format
@@ -601,33 +554,32 @@ var file_velony_asset_api_v1_asset_proto_goTypes = []any{
 	(*GetImageRequest)(nil),       // 3: velony.asset.api.v1.GetImageRequest
 	(*CreateImageRequest)(nil),    // 4: velony.asset.api.v1.CreateImageRequest
 	(*DeleteImageRequest)(nil),    // 5: velony.asset.api.v1.DeleteImageRequest
-	(*ConfirmImageRequest)(nil),   // 6: velony.asset.api.v1.ConfirmImageRequest
-	(*ProcessImageRequest)(nil),   // 7: velony.asset.api.v1.ProcessImageRequest
-	nil,                           // 8: velony.asset.api.v1.Image.MetadataEntry
-	(*timestamppb.Timestamp)(nil), // 9: google.protobuf.Timestamp
+	(*UploadImageRequest)(nil),    // 6: velony.asset.api.v1.UploadImageRequest
+	nil,                           // 7: velony.asset.api.v1.Image.MetadataEntry
+	(*timestamppb.Timestamp)(nil), // 8: google.protobuf.Timestamp
+	(*httpbody.HttpBody)(nil),     // 9: google.api.HttpBody
 	(*emptypb.Empty)(nil),         // 10: google.protobuf.Empty
 }
 var file_velony_asset_api_v1_asset_proto_depIdxs = []int32{
-	8,  // 0: velony.asset.api.v1.Image.metadata:type_name -> velony.asset.api.v1.Image.MetadataEntry
+	7,  // 0: velony.asset.api.v1.Image.metadata:type_name -> velony.asset.api.v1.Image.MetadataEntry
 	0,  // 1: velony.asset.api.v1.Image.state:type_name -> velony.asset.api.v1.Image.State
 	1,  // 2: velony.asset.api.v1.Image.format:type_name -> velony.asset.api.v1.Image.Format
-	9,  // 3: velony.asset.api.v1.Image.create_time:type_name -> google.protobuf.Timestamp
+	8,  // 3: velony.asset.api.v1.Image.create_time:type_name -> google.protobuf.Timestamp
 	2,  // 4: velony.asset.api.v1.CreateImageRequest.image:type_name -> velony.asset.api.v1.Image
-	3,  // 5: velony.asset.api.v1.AssetService.GetImage:input_type -> velony.asset.api.v1.GetImageRequest
-	4,  // 6: velony.asset.api.v1.AssetService.CreateImage:input_type -> velony.asset.api.v1.CreateImageRequest
-	5,  // 7: velony.asset.api.v1.AssetService.DeleteImage:input_type -> velony.asset.api.v1.DeleteImageRequest
-	6,  // 8: velony.asset.api.v1.AssetService.ConfirmImage:input_type -> velony.asset.api.v1.ConfirmImageRequest
-	7,  // 9: velony.asset.api.v1.AssetService.ProcessImage:input_type -> velony.asset.api.v1.ProcessImageRequest
+	9,  // 5: velony.asset.api.v1.UploadImageRequest.http_body:type_name -> google.api.HttpBody
+	3,  // 6: velony.asset.api.v1.AssetService.GetImage:input_type -> velony.asset.api.v1.GetImageRequest
+	4,  // 7: velony.asset.api.v1.AssetService.CreateImage:input_type -> velony.asset.api.v1.CreateImageRequest
+	5,  // 8: velony.asset.api.v1.AssetService.DeleteImage:input_type -> velony.asset.api.v1.DeleteImageRequest
+	6,  // 9: velony.asset.api.v1.AssetService.UploadImage:input_type -> velony.asset.api.v1.UploadImageRequest
 	2,  // 10: velony.asset.api.v1.AssetService.GetImage:output_type -> velony.asset.api.v1.Image
 	2,  // 11: velony.asset.api.v1.AssetService.CreateImage:output_type -> velony.asset.api.v1.Image
 	10, // 12: velony.asset.api.v1.AssetService.DeleteImage:output_type -> google.protobuf.Empty
-	2,  // 13: velony.asset.api.v1.AssetService.ConfirmImage:output_type -> velony.asset.api.v1.Image
-	2,  // 14: velony.asset.api.v1.AssetService.ProcessImage:output_type -> velony.asset.api.v1.Image
-	10, // [10:15] is the sub-list for method output_type
-	5,  // [5:10] is the sub-list for method input_type
-	5,  // [5:5] is the sub-list for extension type_name
-	5,  // [5:5] is the sub-list for extension extendee
-	0,  // [0:5] is the sub-list for field type_name
+	2,  // 13: velony.asset.api.v1.AssetService.UploadImage:output_type -> velony.asset.api.v1.Image
+	10, // [10:14] is the sub-list for method output_type
+	6,  // [6:10] is the sub-list for method input_type
+	6,  // [6:6] is the sub-list for extension type_name
+	6,  // [6:6] is the sub-list for extension extendee
+	0,  // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_velony_asset_api_v1_asset_proto_init() }
@@ -642,7 +594,7 @@ func file_velony_asset_api_v1_asset_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_velony_asset_api_v1_asset_proto_rawDesc), len(file_velony_asset_api_v1_asset_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   7,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

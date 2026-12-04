@@ -5,8 +5,8 @@ import (
 	"errors"
 
 	apiv1 "github.com/velonyapp/asset/gen/api/v1"
-	applicationcommand "github.com/velonyapp/asset/internal/application/command"
 	applicationcommon "github.com/velonyapp/asset/internal/application/common"
+	applicationport "github.com/velonyapp/asset/internal/application/port"
 	domainentity "github.com/velonyapp/asset/internal/domain/entity"
 	domainrepo "github.com/velonyapp/asset/internal/domain/repo"
 	domainvo "github.com/velonyapp/asset/internal/domain/vo"
@@ -114,14 +114,6 @@ func NewErrorMapper() ErrorMapper {
 					return reply, kerrors.BadRequest("",
 						domainentity.ErrImageNotPending.Error(),
 					)
-				case errors.Is(err, domainentity.ErrImageNotProcessing):
-					return reply, kerrors.BadRequest("",
-						domainentity.ErrImageNotProcessing.Error(),
-					)
-				case errors.Is(err, domainentity.ErrImageObjectKeysEqual):
-					return reply, kerrors.BadRequest("",
-						domainentity.ErrImageObjectKeysEqual.Error(),
-					)
 
 				// Domain Repository
 				case errors.Is(err, domainrepo.ErrObjectKeyAlreadyExists):
@@ -140,11 +132,10 @@ func NewErrorMapper() ErrorMapper {
 						applicationcommon.ErrImageNotFound.Error(),
 					)
 
-				// Confirm Image Upload
-				case errors.Is(err, applicationcommand.ErrSourceObjectNotFound):
-					return reply, kerrors.BadRequest(
-						apiv1.ErrorReason_SOURCE_OBJECT_NOT_FOUND.String(),
-						applicationcommand.ErrSourceObjectNotFound.Error(),
+				// Application Port
+				case errors.Is(err, applicationport.ErrUploadTokenInvalid):
+					return reply, kerrors.Unauthorized("",
+						applicationport.ErrUploadTokenInvalid.Error(),
 					)
 
 				// API Service

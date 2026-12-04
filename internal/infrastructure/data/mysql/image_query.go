@@ -41,7 +41,6 @@ func (q *imageQuery) Find(ctx context.Context, imageID vo.ImageID) (*common.Imag
 			id,
 			tags,
 			metadata,
-			source_object_key,
 			object_key,
 			state,
 			width,
@@ -76,23 +75,21 @@ func (q *imageQuery) Find(ctx context.Context, imageID vo.ImageID) (*common.Imag
 
 func scanQueryImage(scanner queryImageScanner) (common.ImageResult, error) {
 	var (
-		id              string
-		tagsRaw         string
-		metadataRaw     []byte
-		sourceObjectKey string
-		objectKey       string
-		state           string
-		width           int32
-		height          int32
-		format          string
-		createTime      time.Time
+		id          string
+		tagsRaw     string
+		metadataRaw []byte
+		objectKey   string
+		state       string
+		width       int32
+		height      int32
+		format      string
+		createTime  time.Time
 	)
 
 	if err := scanner.Scan(
 		&id,
 		&tagsRaw,
 		&metadataRaw,
-		&sourceObjectKey,
 		&objectKey,
 		&state,
 		&width,
@@ -113,15 +110,14 @@ func scanQueryImage(scanner queryImageScanner) (common.ImageResult, error) {
 	}
 
 	return common.ImageResult{
-		ID:              id,
-		Tags:            tags,
-		Metadata:        metadata,
-		SourceObjectKey: sourceObjectKey,
-		ObjectKey:       objectKey,
-		State:           state,
-		Width:           width,
-		Height:          height,
-		Format:          format,
-		CreateTime:      createTime,
+		ID:         id,
+		Tags:       tags,
+		Metadata:   metadata,
+		ObjectKey:  objectKey,
+		State:      state,
+		Width:      width,
+		Height:     height,
+		Format:     format,
+		CreateTime: createTime,
 	}, nil
 }

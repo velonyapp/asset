@@ -25,17 +25,20 @@ func (GetImage) resultType() GetImageResult {
 type GetImageHandler Handler[GetImage, GetImageResult]
 
 type getImageHandler struct {
-	imageQuery Image
-	storage    port.Storage
+	imageQuery         Image
+	storage            port.Storage
+	uploadTokenManager port.UploadTokenManager
 }
 
 func NewGetImageHandler(
 	imageQuery Image,
 	storage port.Storage,
+	uploadTokenManager port.UploadTokenManager,
 ) GetImageHandler {
 	return &getImageHandler{
-		imageQuery: imageQuery,
-		storage:    storage,
+		imageQuery:         imageQuery,
+		storage:            storage,
+		uploadTokenManager: uploadTokenManager,
 	}
 }
 
@@ -56,12 +59,7 @@ func (h *getImageHandler) Handle(
 	var uploadURL, downloadURL *string
 
 	if image.State == vo.ImageStateAwaitingUpload.String() {
-		sourceObjectKey, _ := vo.NewObjectKey(image.SourceObjectKey)
-
-		url, err := h.storage.PresignPut(ctx,
-			sourceObjectKey,
-			common.PresignTTL,
-		)
+		url, err := h.uploadTokenManager.Generate(ctx, imageID)
 		if err != nil {
 			return GetImageResult{}, err
 		}

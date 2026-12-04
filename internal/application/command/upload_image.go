@@ -13,60 +13,69 @@ import (
 	"github.com/velonyapp/asset/internal/domain/vo"
 )
 
-type ProcessImage struct {
+type UploadImage struct {
 	ImageID string
+	Token   string
+	Body    io.Reader
 }
 
-type ProcessImageResult struct {
+type UploadImageResult struct {
 	Image       common.ImageResult
 	DownloadURL string
 }
 
-func (ProcessImage) resultType() ProcessImageResult {
-	return ProcessImageResult{}
+func (UploadImage) resultType() UploadImageResult {
+	return UploadImageResult{}
 }
 
-type ProcessImageHandler Handler[ProcessImage, ProcessImageResult]
+type UploadImageHandler Handler[UploadImage, UploadImageResult]
 
-type processImageHandler struct {
-	imageRepo      repo.Image
-	unitOfWork     port.UnitOfWork
-	storage        port.Storage
-	imageProcessor port.ImageProcessor
+type uploadImageHandler struct {
+	imageRepo          repo.Image
+	unitOfWork         port.UnitOfWork
+	storage            port.Storage
+	imageProcessor     port.ImageProcessor
+	uploadTokenManager port.UploadTokenManager
 }
 
-func NewProcessImageHandler(
+func NewUploadImageHandler(
 	imageRepo repo.Image,
 	unitOfWork port.UnitOfWork,
 	storage port.Storage,
 	imageProcessor port.ImageProcessor,
-) ProcessImageHandler {
-	return &processImageHandler{
-		imageRepo:      imageRepo,
-		unitOfWork:     unitOfWork,
-		storage:        storage,
-		imageProcessor: imageProcessor,
+	uploadTokenManager port.UploadTokenManager,
+) UploadImageHandler {
+	return &uploadImageHandler{
+		imageRepo:          imageRepo,
+		unitOfWork:         unitOfWork,
+		storage:            storage,
+		imageProcessor:     imageProcessor,
+		uploadTokenManager: uploadTokenManager,
 	}
 }
 
-func (h *processImageHandler) Handle(
+func (h *uploadImageHandler) Handle(
 	ctx context.Context,
-	cmd ProcessImage,
-) (ProcessImageResult, error) {
+	cmd UploadImage,
+) (UploadImageResult, error) {
 	imageID, _ := vo.NewImageID(cmd.ImageID)
+
+	if err := h.uploadTokenManager.Verify(ctx, cmd.Token, imageID); err != nil {
+		return UploadImageResult{}, err
+	}
 
 	image, err := h.imageRepo.FindByID(ctx, imageID)
 	if err != nil {
-		return ProcessImageResult{}, err
+		return UploadImageResult{}, err
 	}
 	if image == nil {
-		return ProcessImageResult{}, common.ErrImageNotFound
+		return UploadImageResult{}, common.ErrImageNotFound
 	}
 
 	now := time.Now().UTC()
 
-	if err := image.StartProcessing(now); err != nil {
-		if errors.Is(err, entity.ErrImageAlreadyProcessing) ||
+	if err := image.StartUpload(now); err != nil {
+		if errors.Is(err, entity.ErrImageAlreadyPending) ||
 			errors.Is(err, entity.ErrImageActive) {
 			var downloadURL string
 
@@ -76,11 +85,11 @@ func (h *processImageHandler) Handle(
 					common.PresignTTL,
 				)
 				if err != nil {
-					return ProcessImageResult{}, err
+					return UploadImageResult{}, err
 				}
 			}
 
-			return ProcessImageResult{
+			return UploadImageResult{
 				Image: common.ImageResult{
 					ID:         image.ID().String(),
 					Tags:       image.Tags().Strings(),
@@ -96,30 +105,24 @@ func (h *processImageHandler) Handle(
 			}, nil
 		}
 
-		return ProcessImageResult{}, err
+		return UploadImageResult{}, err
 	}
 
 	if err := h.unitOfWork.Do(ctx, func(ctx context.Context) error {
 		return h.imageRepo.Save(ctx, image)
 	}); err != nil {
-		return ProcessImageResult{}, err
+		return UploadImageResult{}, err
 	}
 
 	var downloadURL string
 
 	if err := func() error {
-		src, err := h.storage.Get(ctx, image.SourceObjectKey())
-		if err != nil {
-			return err
-		}
-		defer src.Close()
-
 		pr, pw := io.Pipe()
 
 		processErrChan := make(chan error, 1)
 
 		go func() {
-			err := h.imageProcessor.Process(ctx, src, pw, image.Width(), image.Height(), image.Format())
+			err := h.imageProcessor.Process(ctx, cmd.Body, pw, image.Width(), image.Height(), image.Format())
 			_ = pw.CloseWithError(err)
 			processErrChan <- err
 		}()
@@ -141,7 +144,7 @@ func (h *processImageHandler) Handle(
 
 		now := time.Now().UTC()
 
-		if err := image.CompleteProcessing(now); err != nil {
+		if err := image.CompleteUpload(now); err != nil {
 			return err
 		}
 
@@ -160,10 +163,10 @@ func (h *processImageHandler) Handle(
 		// Try rolling back, failed rollback will be handled by background worker
 		h.tryRollback(ctx, imageID)
 
-		return ProcessImageResult{}, err
+		return UploadImageResult{}, err
 	}
 
-	return ProcessImageResult{
+	return UploadImageResult{
 		Image: common.ImageResult{
 			ID:         image.ID().String(),
 			Tags:       image.Tags().Strings(),
@@ -179,7 +182,7 @@ func (h *processImageHandler) Handle(
 	}, nil
 }
 
-func (h *processImageHandler) tryRollback(ctx context.Context, imageID vo.ImageID) error {
+func (h *uploadImageHandler) tryRollback(ctx context.Context, imageID vo.ImageID) error {
 	rollbackCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 	defer cancel()
 
@@ -193,7 +196,7 @@ func (h *processImageHandler) tryRollback(ctx context.Context, imageID vo.ImageI
 
 	now := time.Now().UTC()
 
-	if err := image.CancelProcessing(now); err != nil {
+	if err := image.CancelUpload(now); err != nil {
 		return err
 	}
 

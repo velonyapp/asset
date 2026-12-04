@@ -11,14 +11,12 @@ import (
 var ProviderSet = wire.NewSet(
 	command.NewBus,
 	command.NewCreateImageHandler,
-	command.NewConfirmImageHandler,
-	command.NewProcessImageHandler,
 	command.NewDeleteImageHandler,
+	command.NewUploadImageHandler,
 	query.NewBus,
 	query.NewGetImageHandler,
 	domainevent.NewDispatcher,
 	domainevent.NewImageCreatedHandler,
-	domainevent.NewImageConfirmedHandler,
 	domainevent.NewImageActiveHandler,
 	domainevent.NewImageDeletedHandler,
 )

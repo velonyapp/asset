@@ -13,7 +13,7 @@ paths:
         post:
             tags:
                 - AssetService
-            description: Creates a new image.
+            description: Creates an image awaiting upload and returns a presigned upload URL.
             operationId: AssetService_CreateImage
             requestBody:
                 content:
@@ -64,12 +64,12 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /v1/images/{image}:confirm:
+    /v1/images/{image}:upload:
         post:
             tags:
                 - AssetService
-            description: Confirms an image after a successful upload.
-            operationId: AssetService_ConfirmImage
+            description: Uploads and processes an image using its presigned upload URL.
+            operationId: AssetService_UploadImage
             parameters:
                 - name: image
                   in: path
@@ -81,33 +81,7 @@ paths:
                 content:
                     application/json:
                         schema:
-                            $ref: '#/components/schemas/velony.asset.api.v1.ConfirmImageRequest'
-                required: true
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/velony.asset.api.v1.Image'
-    /v1/images/{image}:process:
-        post:
-            tags:
-                - AssetService
-            description: Processes an image.
-            operationId: AssetService_ProcessImage
-            parameters:
-                - name: image
-                  in: path
-                  description: The image id.
-                  required: true
-                  schema:
-                    type: string
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/velony.asset.api.v1.ProcessImageRequest'
+                            type: string
                 required: true
             responses:
                 "200":
@@ -118,17 +92,6 @@ paths:
                                 $ref: '#/components/schemas/velony.asset.api.v1.Image'
 components:
     schemas:
-        velony.asset.api.v1.ConfirmImageRequest:
-            required:
-                - name
-            type: object
-            properties:
-                name:
-                    type: string
-                    description: |-
-                        The image to confirm.
-
-                         Format: `images/{image}`
         velony.asset.api.v1.Image:
             required:
                 - tags
@@ -182,21 +145,10 @@ components:
                 uploadUrl:
                     readOnly: true
                     type: string
-                    description: The URL to upload the image, if available.
+                    description: The URL to upload raw image bytes, if the image is awaiting upload.
                 downloadUrl:
                     readOnly: true
                     type: string
-                    description: The URL to download the image, if available.
-        velony.asset.api.v1.ProcessImageRequest:
-            required:
-                - name
-            type: object
-            properties:
-                name:
-                    type: string
-                    description: |-
-                        The image to process.
-
-                         Format: `images/{image}`
+                    description: The URL to download the image, if the image is active.
 tags:
     - name: AssetService

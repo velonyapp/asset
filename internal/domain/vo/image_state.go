@@ -11,7 +11,6 @@ type ImageState string
 const (
 	ImageStateAwaitingUpload ImageState = "AWAITING_UPLOAD"
 	ImageStatePending        ImageState = "PENDING"
-	ImageStateProcessing     ImageState = "PROCESSING"
 	ImageStateActive         ImageState = "ACTIVE"
 	ImageStateDeleted        ImageState = "DELETED"
 )
@@ -22,7 +21,6 @@ func NewImageState(value string) (ImageState, error) {
 	switch state {
 	case ImageStateAwaitingUpload,
 		ImageStatePending,
-		ImageStateProcessing,
 		ImageStateActive,
 		ImageStateDeleted:
 		return state, nil

@@ -69,14 +69,15 @@ func (x Telemetry_Protocol) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Telemetry_Protocol.Descriptor instead.
 func (Telemetry_Protocol) EnumDescriptor() ([]byte, []int) {
-	return file_conf_conf_proto_rawDescGZIP(), []int{3, 0}
+	return file_conf_conf_proto_rawDescGZIP(), []int{4, 0}
 }
 
 type Bootstrap struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Transport     *Transport             `protobuf:"bytes,1,opt,name=transport,proto3" json:"transport,omitempty"`
-	Data          *Data                  `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
-	Telemetry     *Telemetry             `protobuf:"bytes,3,opt,name=telemetry,proto3" json:"telemetry,omitempty"`
+	Auth          *Auth                  `protobuf:"bytes,1,opt,name=auth,proto3" json:"auth,omitempty"`
+	Transport     *Transport             `protobuf:"bytes,12,opt,name=transport,proto3" json:"transport,omitempty"`
+	Data          *Data                  `protobuf:"bytes,13,opt,name=data,proto3" json:"data,omitempty"`
+	Telemetry     *Telemetry             `protobuf:"bytes,15,opt,name=telemetry,proto3" json:"telemetry,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -111,6 +112,13 @@ func (*Bootstrap) Descriptor() ([]byte, []int) {
 	return file_conf_conf_proto_rawDescGZIP(), []int{0}
 }
 
+func (x *Bootstrap) GetAuth() *Auth {
+	if x != nil {
+		return x.Auth
+	}
+	return nil
+}
+
 func (x *Bootstrap) GetTransport() *Transport {
 	if x != nil {
 		return x.Transport
@@ -132,6 +140,50 @@ func (x *Bootstrap) GetTelemetry() *Telemetry {
 	return nil
 }
 
+type Auth struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UploadToken   *Auth_UploadToken      `protobuf:"bytes,1,opt,name=upload_token,json=uploadToken,proto3" json:"upload_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Auth) Reset() {
+	*x = Auth{}
+	mi := &file_conf_conf_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Auth) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Auth) ProtoMessage() {}
+
+func (x *Auth) ProtoReflect() protoreflect.Message {
+	mi := &file_conf_conf_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Auth.ProtoReflect.Descriptor instead.
+func (*Auth) Descriptor() ([]byte, []int) {
+	return file_conf_conf_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *Auth) GetUploadToken() *Auth_UploadToken {
+	if x != nil {
+		return x.UploadToken
+	}
+	return nil
+}
+
 type Transport struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Http          *Transport_HTTP        `protobuf:"bytes,1,opt,name=http,proto3" json:"http,omitempty"`
@@ -143,7 +195,7 @@ type Transport struct {
 
 func (x *Transport) Reset() {
 	*x = Transport{}
-	mi := &file_conf_conf_proto_msgTypes[1]
+	mi := &file_conf_conf_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -155,7 +207,7 @@ func (x *Transport) String() string {
 func (*Transport) ProtoMessage() {}
 
 func (x *Transport) ProtoReflect() protoreflect.Message {
-	mi := &file_conf_conf_proto_msgTypes[1]
+	mi := &file_conf_conf_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -168,7 +220,7 @@ func (x *Transport) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Transport.ProtoReflect.Descriptor instead.
 func (*Transport) Descriptor() ([]byte, []int) {
-	return file_conf_conf_proto_rawDescGZIP(), []int{1}
+	return file_conf_conf_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *Transport) GetHttp() *Transport_HTTP {
@@ -202,7 +254,7 @@ type Data struct {
 
 func (x *Data) Reset() {
 	*x = Data{}
-	mi := &file_conf_conf_proto_msgTypes[2]
+	mi := &file_conf_conf_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -214,7 +266,7 @@ func (x *Data) String() string {
 func (*Data) ProtoMessage() {}
 
 func (x *Data) ProtoReflect() protoreflect.Message {
-	mi := &file_conf_conf_proto_msgTypes[2]
+	mi := &file_conf_conf_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -227,7 +279,7 @@ func (x *Data) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Data.ProtoReflect.Descriptor instead.
 func (*Data) Descriptor() ([]byte, []int) {
-	return file_conf_conf_proto_rawDescGZIP(), []int{2}
+	return file_conf_conf_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *Data) GetMysql() *Data_MySQL {
@@ -254,7 +306,7 @@ type Telemetry struct {
 
 func (x *Telemetry) Reset() {
 	*x = Telemetry{}
-	mi := &file_conf_conf_proto_msgTypes[3]
+	mi := &file_conf_conf_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -266,7 +318,7 @@ func (x *Telemetry) String() string {
 func (*Telemetry) ProtoMessage() {}
 
 func (x *Telemetry) ProtoReflect() protoreflect.Message {
-	mi := &file_conf_conf_proto_msgTypes[3]
+	mi := &file_conf_conf_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -279,7 +331,7 @@ func (x *Telemetry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Telemetry.ProtoReflect.Descriptor instead.
 func (*Telemetry) Descriptor() ([]byte, []int) {
-	return file_conf_conf_proto_rawDescGZIP(), []int{3}
+	return file_conf_conf_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *Telemetry) GetTracing() *Telemetry_Tracing {
@@ -296,6 +348,58 @@ func (x *Telemetry) GetMetrics() *Telemetry_Metrics {
 	return nil
 }
 
+type Auth_UploadToken struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Secret        string                 `protobuf:"bytes,1,opt,name=secret,proto3" json:"secret,omitempty"`
+	Ttl           *durationpb.Duration   `protobuf:"bytes,2,opt,name=ttl,proto3" json:"ttl,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Auth_UploadToken) Reset() {
+	*x = Auth_UploadToken{}
+	mi := &file_conf_conf_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Auth_UploadToken) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Auth_UploadToken) ProtoMessage() {}
+
+func (x *Auth_UploadToken) ProtoReflect() protoreflect.Message {
+	mi := &file_conf_conf_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Auth_UploadToken.ProtoReflect.Descriptor instead.
+func (*Auth_UploadToken) Descriptor() ([]byte, []int) {
+	return file_conf_conf_proto_rawDescGZIP(), []int{1, 0}
+}
+
+func (x *Auth_UploadToken) GetSecret() string {
+	if x != nil {
+		return x.Secret
+	}
+	return ""
+}
+
+func (x *Auth_UploadToken) GetTtl() *durationpb.Duration {
+	if x != nil {
+		return x.Ttl
+	}
+	return nil
+}
+
 type Transport_HTTP struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Address       string                 `protobuf:"bytes,1,opt,name=address,proto3" json:"address,omitempty"`
@@ -306,7 +410,7 @@ type Transport_HTTP struct {
 
 func (x *Transport_HTTP) Reset() {
 	*x = Transport_HTTP{}
-	mi := &file_conf_conf_proto_msgTypes[4]
+	mi := &file_conf_conf_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -318,7 +422,7 @@ func (x *Transport_HTTP) String() string {
 func (*Transport_HTTP) ProtoMessage() {}
 
 func (x *Transport_HTTP) ProtoReflect() protoreflect.Message {
-	mi := &file_conf_conf_proto_msgTypes[4]
+	mi := &file_conf_conf_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -331,7 +435,7 @@ func (x *Transport_HTTP) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Transport_HTTP.ProtoReflect.Descriptor instead.
 func (*Transport_HTTP) Descriptor() ([]byte, []int) {
-	return file_conf_conf_proto_rawDescGZIP(), []int{1, 0}
+	return file_conf_conf_proto_rawDescGZIP(), []int{2, 0}
 }
 
 func (x *Transport_HTTP) GetAddress() string {
@@ -358,7 +462,7 @@ type Transport_GRPC struct {
 
 func (x *Transport_GRPC) Reset() {
 	*x = Transport_GRPC{}
-	mi := &file_conf_conf_proto_msgTypes[5]
+	mi := &file_conf_conf_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -370,7 +474,7 @@ func (x *Transport_GRPC) String() string {
 func (*Transport_GRPC) ProtoMessage() {}
 
 func (x *Transport_GRPC) ProtoReflect() protoreflect.Message {
-	mi := &file_conf_conf_proto_msgTypes[5]
+	mi := &file_conf_conf_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -383,7 +487,7 @@ func (x *Transport_GRPC) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Transport_GRPC.ProtoReflect.Descriptor instead.
 func (*Transport_GRPC) Descriptor() ([]byte, []int) {
-	return file_conf_conf_proto_rawDescGZIP(), []int{1, 1}
+	return file_conf_conf_proto_rawDescGZIP(), []int{2, 1}
 }
 
 func (x *Transport_GRPC) GetAddress() string {
@@ -412,7 +516,7 @@ type Transport_RabbitMQ struct {
 
 func (x *Transport_RabbitMQ) Reset() {
 	*x = Transport_RabbitMQ{}
-	mi := &file_conf_conf_proto_msgTypes[6]
+	mi := &file_conf_conf_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -424,7 +528,7 @@ func (x *Transport_RabbitMQ) String() string {
 func (*Transport_RabbitMQ) ProtoMessage() {}
 
 func (x *Transport_RabbitMQ) ProtoReflect() protoreflect.Message {
-	mi := &file_conf_conf_proto_msgTypes[6]
+	mi := &file_conf_conf_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -437,7 +541,7 @@ func (x *Transport_RabbitMQ) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Transport_RabbitMQ.ProtoReflect.Descriptor instead.
 func (*Transport_RabbitMQ) Descriptor() ([]byte, []int) {
-	return file_conf_conf_proto_rawDescGZIP(), []int{1, 2}
+	return file_conf_conf_proto_rawDescGZIP(), []int{2, 2}
 }
 
 func (x *Transport_RabbitMQ) GetAddress() string {
@@ -480,7 +584,7 @@ type Data_MySQL struct {
 
 func (x *Data_MySQL) Reset() {
 	*x = Data_MySQL{}
-	mi := &file_conf_conf_proto_msgTypes[7]
+	mi := &file_conf_conf_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -492,7 +596,7 @@ func (x *Data_MySQL) String() string {
 func (*Data_MySQL) ProtoMessage() {}
 
 func (x *Data_MySQL) ProtoReflect() protoreflect.Message {
-	mi := &file_conf_conf_proto_msgTypes[7]
+	mi := &file_conf_conf_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -505,7 +609,7 @@ func (x *Data_MySQL) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Data_MySQL.ProtoReflect.Descriptor instead.
 func (*Data_MySQL) Descriptor() ([]byte, []int) {
-	return file_conf_conf_proto_rawDescGZIP(), []int{2, 0}
+	return file_conf_conf_proto_rawDescGZIP(), []int{3, 0}
 }
 
 func (x *Data_MySQL) GetDsn() string {
@@ -548,7 +652,7 @@ type Data_S3 struct {
 
 func (x *Data_S3) Reset() {
 	*x = Data_S3{}
-	mi := &file_conf_conf_proto_msgTypes[8]
+	mi := &file_conf_conf_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -560,7 +664,7 @@ func (x *Data_S3) String() string {
 func (*Data_S3) ProtoMessage() {}
 
 func (x *Data_S3) ProtoReflect() protoreflect.Message {
-	mi := &file_conf_conf_proto_msgTypes[8]
+	mi := &file_conf_conf_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -573,7 +677,7 @@ func (x *Data_S3) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Data_S3.ProtoReflect.Descriptor instead.
 func (*Data_S3) Descriptor() ([]byte, []int) {
-	return file_conf_conf_proto_rawDescGZIP(), []int{2, 1}
+	return file_conf_conf_proto_rawDescGZIP(), []int{3, 1}
 }
 
 func (x *Data_S3) GetEndpoint() string {
@@ -616,7 +720,7 @@ type Telemetry_Tracing struct {
 
 func (x *Telemetry_Tracing) Reset() {
 	*x = Telemetry_Tracing{}
-	mi := &file_conf_conf_proto_msgTypes[9]
+	mi := &file_conf_conf_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -628,7 +732,7 @@ func (x *Telemetry_Tracing) String() string {
 func (*Telemetry_Tracing) ProtoMessage() {}
 
 func (x *Telemetry_Tracing) ProtoReflect() protoreflect.Message {
-	mi := &file_conf_conf_proto_msgTypes[9]
+	mi := &file_conf_conf_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -641,7 +745,7 @@ func (x *Telemetry_Tracing) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Telemetry_Tracing.ProtoReflect.Descriptor instead.
 func (*Telemetry_Tracing) Descriptor() ([]byte, []int) {
-	return file_conf_conf_proto_rawDescGZIP(), []int{3, 0}
+	return file_conf_conf_proto_rawDescGZIP(), []int{4, 0}
 }
 
 func (x *Telemetry_Tracing) GetProtocol() Telemetry_Protocol {
@@ -684,7 +788,7 @@ type Telemetry_Metrics struct {
 
 func (x *Telemetry_Metrics) Reset() {
 	*x = Telemetry_Metrics{}
-	mi := &file_conf_conf_proto_msgTypes[10]
+	mi := &file_conf_conf_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -696,7 +800,7 @@ func (x *Telemetry_Metrics) String() string {
 func (*Telemetry_Metrics) ProtoMessage() {}
 
 func (x *Telemetry_Metrics) ProtoReflect() protoreflect.Message {
-	mi := &file_conf_conf_proto_msgTypes[10]
+	mi := &file_conf_conf_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -709,7 +813,7 @@ func (x *Telemetry_Metrics) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Telemetry_Metrics.ProtoReflect.Descriptor instead.
 func (*Telemetry_Metrics) Descriptor() ([]byte, []int) {
-	return file_conf_conf_proto_rawDescGZIP(), []int{3, 1}
+	return file_conf_conf_proto_rawDescGZIP(), []int{4, 1}
 }
 
 func (x *Telemetry_Metrics) GetProtocol() Telemetry_Protocol {
@@ -745,11 +849,17 @@ var File_conf_conf_proto protoreflect.FileDescriptor
 const file_conf_conf_proto_rawDesc = "" +
 	"\n" +
 	"\x0fconf/conf.proto\x12\n" +
-	"kratos.api\x1a\x1bbuf/validate/validate.proto\x1a\x1egoogle/protobuf/duration.proto\"\xab\x01\n" +
-	"\tBootstrap\x12;\n" +
-	"\ttransport\x18\x01 \x01(\v2\x15.kratos.api.TransportB\x06\xbaH\x03\xc8\x01\x01R\ttransport\x12,\n" +
-	"\x04data\x18\x02 \x01(\v2\x10.kratos.api.DataB\x06\xbaH\x03\xc8\x01\x01R\x04data\x123\n" +
-	"\ttelemetry\x18\x03 \x01(\v2\x15.kratos.api.TelemetryR\ttelemetry\"\xce\x04\n" +
+	"kratos.api\x1a\x1bbuf/validate/validate.proto\x1a\x1egoogle/protobuf/duration.proto\"\xd9\x01\n" +
+	"\tBootstrap\x12,\n" +
+	"\x04auth\x18\x01 \x01(\v2\x10.kratos.api.AuthB\x06\xbaH\x03\xc8\x01\x01R\x04auth\x12;\n" +
+	"\ttransport\x18\f \x01(\v2\x15.kratos.api.TransportB\x06\xbaH\x03\xc8\x01\x01R\ttransport\x12,\n" +
+	"\x04data\x18\r \x01(\v2\x10.kratos.api.DataB\x06\xbaH\x03\xc8\x01\x01R\x04data\x123\n" +
+	"\ttelemetry\x18\x0f \x01(\v2\x15.kratos.api.TelemetryR\ttelemetry\"\xb9\x01\n" +
+	"\x04Auth\x12G\n" +
+	"\fupload_token\x18\x01 \x01(\v2\x1c.kratos.api.Auth.UploadTokenB\x06\xbaH\x03\xc8\x01\x01R\vuploadToken\x1ah\n" +
+	"\vUploadToken\x12\x1f\n" +
+	"\x06secret\x18\x01 \x01(\tB\a\xbaH\x04r\x02  R\x06secret\x128\n" +
+	"\x03ttl\x18\x02 \x01(\v2\x19.google.protobuf.DurationB\v\xbaH\b\xc8\x01\x01\xaa\x01\x02*\x00R\x03ttl\"\xce\x04\n" +
 	"\tTransport\x126\n" +
 	"\x04http\x18\x01 \x01(\v2\x1a.kratos.api.Transport.HTTPB\x06\xbaH\x03\xc8\x01\x01R\x04http\x126\n" +
 	"\x04grpc\x18\x02 \x01(\v2\x1a.kratos.api.Transport.GRPCB\x06\xbaH\x03\xc8\x01\x01R\x04grpc\x12B\n" +
@@ -817,45 +927,50 @@ func file_conf_conf_proto_rawDescGZIP() []byte {
 }
 
 var file_conf_conf_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_conf_conf_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_conf_conf_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
 var file_conf_conf_proto_goTypes = []any{
 	(Telemetry_Protocol)(0),     // 0: kratos.api.Telemetry.Protocol
 	(*Bootstrap)(nil),           // 1: kratos.api.Bootstrap
-	(*Transport)(nil),           // 2: kratos.api.Transport
-	(*Data)(nil),                // 3: kratos.api.Data
-	(*Telemetry)(nil),           // 4: kratos.api.Telemetry
-	(*Transport_HTTP)(nil),      // 5: kratos.api.Transport.HTTP
-	(*Transport_GRPC)(nil),      // 6: kratos.api.Transport.GRPC
-	(*Transport_RabbitMQ)(nil),  // 7: kratos.api.Transport.RabbitMQ
-	(*Data_MySQL)(nil),          // 8: kratos.api.Data.MySQL
-	(*Data_S3)(nil),             // 9: kratos.api.Data.S3
-	(*Telemetry_Tracing)(nil),   // 10: kratos.api.Telemetry.Tracing
-	(*Telemetry_Metrics)(nil),   // 11: kratos.api.Telemetry.Metrics
-	(*durationpb.Duration)(nil), // 12: google.protobuf.Duration
+	(*Auth)(nil),                // 2: kratos.api.Auth
+	(*Transport)(nil),           // 3: kratos.api.Transport
+	(*Data)(nil),                // 4: kratos.api.Data
+	(*Telemetry)(nil),           // 5: kratos.api.Telemetry
+	(*Auth_UploadToken)(nil),    // 6: kratos.api.Auth.UploadToken
+	(*Transport_HTTP)(nil),      // 7: kratos.api.Transport.HTTP
+	(*Transport_GRPC)(nil),      // 8: kratos.api.Transport.GRPC
+	(*Transport_RabbitMQ)(nil),  // 9: kratos.api.Transport.RabbitMQ
+	(*Data_MySQL)(nil),          // 10: kratos.api.Data.MySQL
+	(*Data_S3)(nil),             // 11: kratos.api.Data.S3
+	(*Telemetry_Tracing)(nil),   // 12: kratos.api.Telemetry.Tracing
+	(*Telemetry_Metrics)(nil),   // 13: kratos.api.Telemetry.Metrics
+	(*durationpb.Duration)(nil), // 14: google.protobuf.Duration
 }
 var file_conf_conf_proto_depIdxs = []int32{
-	2,  // 0: kratos.api.Bootstrap.transport:type_name -> kratos.api.Transport
-	3,  // 1: kratos.api.Bootstrap.data:type_name -> kratos.api.Data
-	4,  // 2: kratos.api.Bootstrap.telemetry:type_name -> kratos.api.Telemetry
-	5,  // 3: kratos.api.Transport.http:type_name -> kratos.api.Transport.HTTP
-	6,  // 4: kratos.api.Transport.grpc:type_name -> kratos.api.Transport.GRPC
-	7,  // 5: kratos.api.Transport.rabbitmq:type_name -> kratos.api.Transport.RabbitMQ
-	8,  // 6: kratos.api.Data.mysql:type_name -> kratos.api.Data.MySQL
-	9,  // 7: kratos.api.Data.s3:type_name -> kratos.api.Data.S3
-	10, // 8: kratos.api.Telemetry.tracing:type_name -> kratos.api.Telemetry.Tracing
-	11, // 9: kratos.api.Telemetry.metrics:type_name -> kratos.api.Telemetry.Metrics
-	12, // 10: kratos.api.Transport.HTTP.timeout:type_name -> google.protobuf.Duration
-	12, // 11: kratos.api.Transport.GRPC.timeout:type_name -> google.protobuf.Duration
-	12, // 12: kratos.api.Transport.RabbitMQ.timeout:type_name -> google.protobuf.Duration
-	12, // 13: kratos.api.Data.MySQL.max_connection_lifetime:type_name -> google.protobuf.Duration
-	0,  // 14: kratos.api.Telemetry.Tracing.protocol:type_name -> kratos.api.Telemetry.Protocol
-	0,  // 15: kratos.api.Telemetry.Metrics.protocol:type_name -> kratos.api.Telemetry.Protocol
-	12, // 16: kratos.api.Telemetry.Metrics.export_interval:type_name -> google.protobuf.Duration
-	17, // [17:17] is the sub-list for method output_type
-	17, // [17:17] is the sub-list for method input_type
-	17, // [17:17] is the sub-list for extension type_name
-	17, // [17:17] is the sub-list for extension extendee
-	0,  // [0:17] is the sub-list for field type_name
+	2,  // 0: kratos.api.Bootstrap.auth:type_name -> kratos.api.Auth
+	3,  // 1: kratos.api.Bootstrap.transport:type_name -> kratos.api.Transport
+	4,  // 2: kratos.api.Bootstrap.data:type_name -> kratos.api.Data
+	5,  // 3: kratos.api.Bootstrap.telemetry:type_name -> kratos.api.Telemetry
+	6,  // 4: kratos.api.Auth.upload_token:type_name -> kratos.api.Auth.UploadToken
+	7,  // 5: kratos.api.Transport.http:type_name -> kratos.api.Transport.HTTP
+	8,  // 6: kratos.api.Transport.grpc:type_name -> kratos.api.Transport.GRPC
+	9,  // 7: kratos.api.Transport.rabbitmq:type_name -> kratos.api.Transport.RabbitMQ
+	10, // 8: kratos.api.Data.mysql:type_name -> kratos.api.Data.MySQL
+	11, // 9: kratos.api.Data.s3:type_name -> kratos.api.Data.S3
+	12, // 10: kratos.api.Telemetry.tracing:type_name -> kratos.api.Telemetry.Tracing
+	13, // 11: kratos.api.Telemetry.metrics:type_name -> kratos.api.Telemetry.Metrics
+	14, // 12: kratos.api.Auth.UploadToken.ttl:type_name -> google.protobuf.Duration
+	14, // 13: kratos.api.Transport.HTTP.timeout:type_name -> google.protobuf.Duration
+	14, // 14: kratos.api.Transport.GRPC.timeout:type_name -> google.protobuf.Duration
+	14, // 15: kratos.api.Transport.RabbitMQ.timeout:type_name -> google.protobuf.Duration
+	14, // 16: kratos.api.Data.MySQL.max_connection_lifetime:type_name -> google.protobuf.Duration
+	0,  // 17: kratos.api.Telemetry.Tracing.protocol:type_name -> kratos.api.Telemetry.Protocol
+	0,  // 18: kratos.api.Telemetry.Metrics.protocol:type_name -> kratos.api.Telemetry.Protocol
+	14, // 19: kratos.api.Telemetry.Metrics.export_interval:type_name -> google.protobuf.Duration
+	20, // [20:20] is the sub-list for method output_type
+	20, // [20:20] is the sub-list for method input_type
+	20, // [20:20] is the sub-list for extension type_name
+	20, // [20:20] is the sub-list for extension extendee
+	0,  // [0:20] is the sub-list for field type_name
 }
 
 func init() { file_conf_conf_proto_init() }
@@ -863,16 +978,16 @@ func file_conf_conf_proto_init() {
 	if File_conf_conf_proto != nil {
 		return
 	}
-	file_conf_conf_proto_msgTypes[7].OneofWrappers = []any{}
 	file_conf_conf_proto_msgTypes[9].OneofWrappers = []any{}
-	file_conf_conf_proto_msgTypes[10].OneofWrappers = []any{}
+	file_conf_conf_proto_msgTypes[11].OneofWrappers = []any{}
+	file_conf_conf_proto_msgTypes[12].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_conf_conf_proto_rawDesc), len(file_conf_conf_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   11,
+			NumMessages:   13,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

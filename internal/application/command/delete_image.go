@@ -66,10 +66,7 @@ func (h *deleteImageHandler) Handle(
 		return DeleteImageResult{}, err
 	}
 
-	if err := h.storage.DeleteMany(ctx, []vo.ObjectKey{
-		image.SourceObjectKey(),
-		image.ObjectKey(),
-	}); err != nil {
+	if err := h.storage.Delete(ctx, image.ObjectKey()); err != nil {
 		return DeleteImageResult{}, err
 	}
 

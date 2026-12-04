@@ -14,26 +14,21 @@ var (
 	ErrImageAlreadyDeleted    = errors.New("image is already deleted")
 	ErrImageAlreadyPending    = errors.New("image is already pending")
 	ErrImageNotPending        = errors.New("image is not pending")
-	ErrImageProcessing        = errors.New("image is processing")
-	ErrImageAlreadyProcessing = errors.New("image is already processing")
-	ErrImageNotProcessing     = errors.New("image is not processing")
 	ErrImageActive            = errors.New("image is active")
 	ErrImageAlreadyActive     = errors.New("image is already active")
-	ErrImageObjectKeysEqual   = errors.New("image source object key and object key must differ")
 )
 
 type Image struct {
-	id              vo.ImageID
-	tags            vo.Tags
-	metadata        vo.Metadata
-	sourceObjectKey vo.ObjectKey
-	objectKey       vo.ObjectKey
-	state           vo.ImageState
-	width           vo.ImageWidth
-	height          vo.ImageHeight
-	format          vo.ImageFormat
-	createTime      time.Time
-	updateTime      time.Time
+	id         vo.ImageID
+	tags       vo.Tags
+	metadata   vo.Metadata
+	objectKey  vo.ObjectKey
+	state      vo.ImageState
+	width      vo.ImageWidth
+	height     vo.ImageHeight
+	format     vo.ImageFormat
+	createTime time.Time
+	updateTime time.Time
 
 	domainEvents []event.DomainEvent
 
@@ -45,32 +40,26 @@ type Image struct {
 func NewImage(
 	tags vo.Tags,
 	metadata vo.Metadata,
-	sourceObjectKey vo.ObjectKey,
 	objectKey vo.ObjectKey,
 	width vo.ImageWidth,
 	height vo.ImageHeight,
 	format vo.ImageFormat,
 	now time.Time,
-) (*Image, error) {
-	if sourceObjectKey.Equal(objectKey) {
-		return nil, ErrImageObjectKeysEqual
-	}
-
+) *Image {
 	id := vo.GenerateImageID()
 	state := vo.ImageStateAwaitingUpload
 
 	a := &Image{
-		id:              id,
-		tags:            tags,
-		metadata:        metadata,
-		sourceObjectKey: sourceObjectKey,
-		objectKey:       objectKey,
-		state:           state,
-		width:           width,
-		height:          height,
-		format:          format,
-		createTime:      now,
-		updateTime:      now,
+		id:         id,
+		tags:       tags,
+		metadata:   metadata,
+		objectKey:  objectKey,
+		state:      state,
+		width:      width,
+		height:     height,
+		format:     format,
+		createTime: now,
+		updateTime: now,
 
 		version: 0,
 		isNew:   true,
@@ -79,14 +68,13 @@ func NewImage(
 
 	a.recordEvent(event.NewImageCreated(id, tags, metadata, objectKey, now))
 
-	return a, nil
+	return a
 }
 
 func ReconstituteImage(
 	id vo.ImageID,
 	tags vo.Tags,
 	metadata vo.Metadata,
-	sourceObjectKey vo.ObjectKey,
 	objectKey vo.ObjectKey,
 	state vo.ImageState,
 	width vo.ImageWidth,
@@ -97,18 +85,17 @@ func ReconstituteImage(
 	version uint32,
 ) *Image {
 	return &Image{
-		id:              id,
-		tags:            tags,
-		metadata:        metadata,
-		sourceObjectKey: sourceObjectKey,
-		objectKey:       objectKey,
-		state:           state,
-		width:           width,
-		height:          height,
-		format:          format,
-		createTime:      createTime,
-		updateTime:      updateTime,
-		version:         version,
+		id:         id,
+		tags:       tags,
+		metadata:   metadata,
+		objectKey:  objectKey,
+		state:      state,
+		width:      width,
+		height:     height,
+		format:     format,
+		createTime: createTime,
+		updateTime: updateTime,
+		version:    version,
 	}
 }
 
@@ -122,10 +109,6 @@ func (a *Image) Tags() vo.Tags {
 
 func (a *Image) Metadata() vo.Metadata {
 	return a.metadata
-}
-
-func (a *Image) SourceObjectKey() vo.ObjectKey {
-	return a.sourceObjectKey
 }
 
 func (a *Image) ObjectKey() vo.ObjectKey {
@@ -164,10 +147,6 @@ func (a *Image) IsPending() bool {
 	return a.state.Equal(vo.ImageStatePending)
 }
 
-func (a *Image) IsProcessing() bool {
-	return a.state.Equal(vo.ImageStateProcessing)
-}
-
 func (a *Image) IsActive() bool {
 	return a.state.Equal(vo.ImageStateActive)
 }
@@ -176,12 +155,9 @@ func (a *Image) IsDeleted() bool {
 	return a.state.Equal(vo.ImageStateDeleted)
 }
 
-func (a *Image) CanConfirmUpload() error {
+func (a *Image) CanStartUpload() error {
 	if a.IsDeleted() {
 		return ErrImageDeleted
-	}
-	if a.IsProcessing() {
-		return ErrImageProcessing
 	}
 	if a.IsActive() {
 		return ErrImageActive
@@ -196,15 +172,9 @@ func (a *Image) CanConfirmUpload() error {
 	return nil
 }
 
-func (a *Image) CanStartProcessing() error {
+func (a *Image) CanCancelUpload() error {
 	if a.IsDeleted() {
 		return ErrImageDeleted
-	}
-	if a.IsActive() {
-		return ErrImageActive
-	}
-	if a.IsProcessing() {
-		return ErrImageAlreadyProcessing
 	}
 	if !a.IsPending() {
 		return ErrImageNotPending
@@ -213,26 +183,15 @@ func (a *Image) CanStartProcessing() error {
 	return nil
 }
 
-func (a *Image) CanCancelProcessing() error {
-	if a.IsDeleted() {
-		return ErrImageDeleted
-	}
-	if !a.IsProcessing() {
-		return ErrImageNotProcessing
-	}
-
-	return nil
-}
-
-func (a *Image) CanCompleteProcessing() error {
+func (a *Image) CanCompleteUpload() error {
 	if a.IsDeleted() {
 		return ErrImageDeleted
 	}
 	if a.IsActive() {
 		return ErrImageAlreadyActive
 	}
-	if !a.IsProcessing() {
-		return ErrImageNotProcessing
+	if !a.IsPending() {
+		return ErrImageNotPending
 	}
 
 	return nil
@@ -246,40 +205,8 @@ func (a *Image) CanDelete() error {
 	return nil
 }
 
-func (a *Image) ConfirmUpload(now time.Time) error {
-	if err := a.CanConfirmUpload(); err != nil {
-		return err
-	}
-
-	newState := vo.ImageStatePending
-
-	a.state = newState
-	a.updateTime = now
-
-	a.markDirty()
-
-	a.recordEvent(event.NewImageConfirmed(a.id, a.tags, a.metadata, now))
-
-	return nil
-}
-
-func (a *Image) StartProcessing(now time.Time) error {
-	if err := a.CanStartProcessing(); err != nil {
-		return err
-	}
-
-	newState := vo.ImageStateProcessing
-
-	a.state = newState
-	a.updateTime = now
-
-	a.markDirty()
-
-	return nil
-}
-
-func (a *Image) CancelProcessing(now time.Time) error {
-	if err := a.CanCancelProcessing(); err != nil {
+func (a *Image) StartUpload(now time.Time) error {
+	if err := a.CanStartUpload(); err != nil {
 		return err
 	}
 
@@ -293,8 +220,23 @@ func (a *Image) CancelProcessing(now time.Time) error {
 	return nil
 }
 
-func (a *Image) CompleteProcessing(now time.Time) error {
-	if err := a.CanCompleteProcessing(); err != nil {
+func (a *Image) CancelUpload(now time.Time) error {
+	if err := a.CanCancelUpload(); err != nil {
+		return err
+	}
+
+	newState := vo.ImageStateAwaitingUpload
+
+	a.state = newState
+	a.updateTime = now
+
+	a.markDirty()
+
+	return nil
+}
+
+func (a *Image) CompleteUpload(now time.Time) error {
+	if err := a.CanCompleteUpload(); err != nil {
 		return err
 	}
 
