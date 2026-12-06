@@ -33,75 +33,26 @@ func NewErrorMapper() ErrorMapper {
 				}
 
 				switch {
-				// Image ID
-				case errors.Is(err, domainvo.ErrImageIDInvalid):
+				// Presentation Service
+				case errors.Is(err, presentationservice.ErrInvalidImageResourceName):
 					return reply, kerrors.BadRequest("",
-						domainvo.ErrImageIDInvalid.Error(),
+						presentationservice.ErrInvalidImageResourceName.Error(),
 					)
 
-				// Image State
-				case errors.Is(err, domainvo.ErrImageStateInvalid):
-					return reply, kerrors.BadRequest("",
-						domainvo.ErrImageStateInvalid.Error(),
+				// Application Common
+				case errors.Is(err, applicationcommon.ErrImageNotFound):
+					return reply, kerrors.NotFound(
+						apiv1.ErrorReason_IMAGE_NOT_FOUND.String(),
+						applicationcommon.ErrImageNotFound.Error(),
 					)
 
-				// Object Key
-				case errors.Is(err, domainvo.ErrObjectKeyEmpty):
-					return reply, kerrors.BadRequest("",
-						domainvo.ErrObjectKeyEmpty.Error(),
-					)
-				case errors.Is(err, domainvo.ErrObjectKeyElementEmpty):
-					return reply, kerrors.BadRequest("",
-						domainvo.ErrObjectKeyElementEmpty.Error(),
-					)
-				case errors.Is(err, domainvo.ErrObjectKeyTooLong):
-					return reply, kerrors.BadRequest("",
-						domainvo.ErrObjectKeyTooLong.Error(),
-					)
-				case errors.Is(err, domainvo.ErrObjectKeyInvalidCharacter):
-					return reply, kerrors.BadRequest("",
-						domainvo.ErrObjectKeyInvalidCharacter.Error(),
+				// Application Port
+				case errors.Is(err, applicationport.ErrUploadTokenInvalid):
+					return reply, kerrors.Unauthorized("",
+						applicationport.ErrUploadTokenInvalid.Error(),
 					)
 
-				// Tag
-				case errors.Is(err, domainvo.ErrTagEmpty):
-					return reply, kerrors.BadRequest("",
-						domainvo.ErrTagEmpty.Error(),
-					)
-				case errors.Is(err, domainvo.ErrTagTooLong):
-					return reply, kerrors.BadRequest("",
-						domainvo.ErrTagTooLong.Error(),
-					)
-				case errors.Is(err, domainvo.ErrTagInvalidCharacter):
-					return reply, kerrors.BadRequest("",
-						domainvo.ErrTagInvalidCharacter.Error(),
-					)
-
-				// Metadata
-				case errors.Is(err, domainvo.ErrMetadataKeyEmpty):
-					return reply, kerrors.BadRequest("",
-						domainvo.ErrMetadataKeyEmpty.Error(),
-					)
-
-				// Image Width
-				case errors.Is(err, domainvo.ErrImageWidthNotPositive):
-					return reply, kerrors.BadRequest("",
-						domainvo.ErrImageWidthNotPositive.Error(),
-					)
-
-				// Image Height
-				case errors.Is(err, domainvo.ErrImageHeightNotPositive):
-					return reply, kerrors.BadRequest("",
-						domainvo.ErrImageHeightNotPositive.Error(),
-					)
-
-				// Image Format
-				case errors.Is(err, domainvo.ErrImageFormatInvalid):
-					return reply, kerrors.BadRequest("",
-						domainvo.ErrImageFormatInvalid.Error(),
-					)
-
-				// Image
+				// Domain Entity
 				case errors.Is(err, domainentity.ErrImageDeleted):
 					return reply, kerrors.BadRequest("",
 						domainentity.ErrImageDeleted.Error(),
@@ -125,23 +76,58 @@ func NewErrorMapper() ErrorMapper {
 						domainrepo.ErrImageVersionConflict.Error(),
 					)
 
-				// Application Common
-				case errors.Is(err, applicationcommon.ErrImageNotFound):
-					return reply, kerrors.NotFound(
-						apiv1.ErrorReason_IMAGE_NOT_FOUND.String(),
-						applicationcommon.ErrImageNotFound.Error(),
-					)
-
-				// Application Port
-				case errors.Is(err, applicationport.ErrUploadTokenInvalid):
-					return reply, kerrors.Unauthorized("",
-						applicationport.ErrUploadTokenInvalid.Error(),
-					)
-
-				// API Service
-				case errors.Is(err, presentationservice.ErrInvalidImageResourceName):
+				// Domain Value Object
+				case errors.Is(err, domainvo.ErrImageIDInvalid):
 					return reply, kerrors.BadRequest("",
-						presentationservice.ErrInvalidImageResourceName.Error(),
+						domainvo.ErrImageIDInvalid.Error(),
+					)
+				case errors.Is(err, domainvo.ErrImageStateInvalid):
+					return reply, kerrors.BadRequest("",
+						domainvo.ErrImageStateInvalid.Error(),
+					)
+				case errors.Is(err, domainvo.ErrObjectKeyEmpty):
+					return reply, kerrors.BadRequest("",
+						domainvo.ErrObjectKeyEmpty.Error(),
+					)
+				case errors.Is(err, domainvo.ErrObjectKeyElementEmpty):
+					return reply, kerrors.BadRequest("",
+						domainvo.ErrObjectKeyElementEmpty.Error(),
+					)
+				case errors.Is(err, domainvo.ErrObjectKeyTooLong):
+					return reply, kerrors.BadRequest("",
+						domainvo.ErrObjectKeyTooLong.Error(),
+					)
+				case errors.Is(err, domainvo.ErrObjectKeyInvalidCharacter):
+					return reply, kerrors.BadRequest("",
+						domainvo.ErrObjectKeyInvalidCharacter.Error(),
+					)
+				case errors.Is(err, domainvo.ErrTagEmpty):
+					return reply, kerrors.BadRequest("",
+						domainvo.ErrTagEmpty.Error(),
+					)
+				case errors.Is(err, domainvo.ErrTagTooLong):
+					return reply, kerrors.BadRequest("",
+						domainvo.ErrTagTooLong.Error(),
+					)
+				case errors.Is(err, domainvo.ErrTagInvalidCharacter):
+					return reply, kerrors.BadRequest("",
+						domainvo.ErrTagInvalidCharacter.Error(),
+					)
+				case errors.Is(err, domainvo.ErrMetadataKeyEmpty):
+					return reply, kerrors.BadRequest("",
+						domainvo.ErrMetadataKeyEmpty.Error(),
+					)
+				case errors.Is(err, domainvo.ErrImageWidthNotPositive):
+					return reply, kerrors.BadRequest("",
+						domainvo.ErrImageWidthNotPositive.Error(),
+					)
+				case errors.Is(err, domainvo.ErrImageHeightNotPositive):
+					return reply, kerrors.BadRequest("",
+						domainvo.ErrImageHeightNotPositive.Error(),
+					)
+				case errors.Is(err, domainvo.ErrImageFormatInvalid):
+					return reply, kerrors.BadRequest("",
+						domainvo.ErrImageFormatInvalid.Error(),
 					)
 
 				default:
