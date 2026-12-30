@@ -14,23 +14,15 @@ func NewBus(
 ) *Bus {
 	bus := &Bus{}
 
-	Register(bus, createImageHandler)
-	Register(bus, deleteImageHandler)
-	Register(bus, uploadImageHandler)
+	register(bus, createImageHandler)
+	register(bus, deleteImageHandler)
+	register(bus, uploadImageHandler)
 
 	return bus
 }
 
 type Bus struct {
 	handlers sync.Map
-}
-
-func Register[R any, C Command[R]](bus *Bus, handler Handler[C, R]) {
-	t := typeOf[C]()
-
-	bus.handlers.Store(t, erasedHandler(func(ctx context.Context, cmd any) (any, error) {
-		return handler.Handle(ctx, cmd.(C))
-	}))
 }
 
 func Send[R any, C Command[R]](ctx context.Context, bus *Bus, cmd C) (R, error) {
@@ -47,6 +39,14 @@ func Send[R any, C Command[R]](ctx context.Context, bus *Bus, cmd C) (R, error) 
 	}
 
 	return result.(R), nil
+}
+
+func register[R any, C Command[R]](bus *Bus, handler Handler[C, R]) {
+	t := typeOf[C]()
+
+	bus.handlers.Store(t, erasedHandler(func(ctx context.Context, cmd any) (any, error) {
+		return handler.Handle(ctx, cmd.(C))
+	}))
 }
 
 func typeOf[T any]() reflect.Type {
