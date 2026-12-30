@@ -8,6 +8,7 @@ import (
 	v1 "github.com/velonyapp/asset/gen/api/v1"
 	"github.com/velonyapp/asset/internal/application/command"
 	"github.com/velonyapp/asset/internal/application/query"
+	"github.com/velonyapp/asset/internal/conf"
 
 	"github.com/go-kratos/kratos/v3/transport/http"
 	"go.einride.tech/aip/resourcename"
@@ -17,6 +18,7 @@ import (
 
 var (
 	ErrInvalidImageResourceName = errors.New("invalid image resource name")
+	ErrImageTooLarge            = errors.New("image too large")
 )
 
 const (
@@ -26,15 +28,18 @@ const (
 type API struct {
 	v1.UnimplementedAssetServiceServer
 
+	imageConf  *conf.Image
 	commandBus *command.Bus
 	queryBus   *query.Bus
 }
 
 func NewAPI(
+	imageConf *conf.Image,
 	commandBus *command.Bus,
 	queryBus *query.Bus,
 ) *API {
 	return &API{
+		imageConf:  imageConf,
 		commandBus: commandBus,
 		queryBus:   queryBus,
 	}
@@ -113,6 +118,9 @@ func (s *API) UploadImage(ctx context.Context, req *v1.UploadImageRequest) (*v1.
 	imageID, err := parseImageName(req.Name)
 	if err != nil {
 		return nil, err
+	}
+	if int64(len(req.HttpBody.Data)) > s.imageConf.MaxSizeBytes {
+		return nil, ErrImageTooLarge
 	}
 
 	var token string

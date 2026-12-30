@@ -3,6 +3,7 @@ package middleware
 import (
 	"context"
 	"errors"
+	stdhttp "net/http"
 
 	apiv1 "github.com/velonyapp/asset/gen/api/v1"
 	applicationcommon "github.com/velonyapp/asset/internal/application/common"
@@ -37,6 +38,12 @@ func NewErrorMapper() ErrorMapper {
 				case errors.Is(err, presentationservice.ErrInvalidImageResourceName):
 					return reply, kerrors.BadRequest("",
 						presentationservice.ErrInvalidImageResourceName.Error(),
+					)
+				case errors.Is(err, presentationservice.ErrImageTooLarge):
+					return reply, kerrors.New(
+						stdhttp.StatusRequestEntityTooLarge,
+						"",
+						presentationservice.ErrImageTooLarge.Error(),
 					)
 
 				// Application Common

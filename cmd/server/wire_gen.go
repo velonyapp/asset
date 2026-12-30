@@ -56,7 +56,7 @@ func wireApp(confImage *conf.Image, data *conf.Data, confTransport *conf.Transpo
 	queryImage := mysql.NewImageQuery(db, logger)
 	getImageHandler := query.NewGetImageHandler(queryImage, storage, imageUploadTokenManager)
 	queryBus := query.NewBus(getImageHandler)
-	api := service.NewAPI(bus, queryBus)
+	api := service.NewAPI(confImage, bus, queryBus)
 	tracing := middleware.NewTracing()
 	metrics, err := middleware.NewMetrics()
 	if err != nil {
@@ -64,8 +64,8 @@ func wireApp(confImage *conf.Image, data *conf.Data, confTransport *conf.Transpo
 	}
 	errorMapper := middleware.NewErrorMapper()
 	validation := middleware.NewValidation()
-	server := transport.NewGRPCServer(confTransport, api, tracing, metrics, errorMapper, validation)
-	httpServer := transport.NewHTTPServer(confTransport, api, tracing, metrics, errorMapper, validation)
+	server := transport.NewGRPCServer(confTransport, confImage, api, tracing, metrics, errorMapper, validation)
+	httpServer := transport.NewHTTPServer(confTransport, confImage, api, tracing, metrics, errorMapper, validation)
 	job := service.NewJob(bus)
 	rabbitMQConsumer := transport.NewRabbitMQConsumer(confTransport, job, logger)
 	app := newApp(logger, server, httpServer, rabbitMQConsumer)

@@ -144,6 +144,7 @@ type Image struct {
 	state             protoimpl.MessageState `protogen:"open.v1"`
 	UploadTokenSecret string                 `protobuf:"bytes,1,opt,name=upload_token_secret,json=uploadTokenSecret,proto3" json:"upload_token_secret,omitempty"`
 	UploadTokenTtl    *durationpb.Duration   `protobuf:"bytes,2,opt,name=upload_token_ttl,json=uploadTokenTtl,proto3" json:"upload_token_ttl,omitempty"`
+	MaxSizeBytes      int64                  `protobuf:"varint,3,opt,name=max_size_bytes,json=maxSizeBytes,proto3" json:"max_size_bytes,omitempty"`
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
 }
@@ -190,6 +191,13 @@ func (x *Image) GetUploadTokenTtl() *durationpb.Duration {
 		return x.UploadTokenTtl
 	}
 	return nil
+}
+
+func (x *Image) GetMaxSizeBytes() int64 {
+	if x != nil {
+		return x.MaxSizeBytes
+	}
+	return 0
 }
 
 type Transport struct {
@@ -818,10 +826,11 @@ const file_conf_conf_proto_rawDesc = "" +
 	"\x05image\x18\x02 \x01(\v2\x11.kratos.api.ImageB\x06\xbaH\x03\xc8\x01\x01R\x05image\x12;\n" +
 	"\ttransport\x18\f \x01(\v2\x15.kratos.api.TransportB\x06\xbaH\x03\xc8\x01\x01R\ttransport\x12,\n" +
 	"\x04data\x18\r \x01(\v2\x10.kratos.api.DataB\x06\xbaH\x03\xc8\x01\x01R\x04data\x123\n" +
-	"\ttelemetry\x18\x0f \x01(\v2\x15.kratos.api.TelemetryR\ttelemetry\"\x92\x01\n" +
+	"\ttelemetry\x18\x0f \x01(\v2\x15.kratos.api.TelemetryR\ttelemetry\"\xc1\x01\n" +
 	"\x05Image\x127\n" +
 	"\x13upload_token_secret\x18\x01 \x01(\tB\a\xbaH\x04r\x02  R\x11uploadTokenSecret\x12P\n" +
-	"\x10upload_token_ttl\x18\x02 \x01(\v2\x19.google.protobuf.DurationB\v\xbaH\b\xc8\x01\x01\xaa\x01\x02*\x00R\x0euploadTokenTtl\"\x88\x05\n" +
+	"\x10upload_token_ttl\x18\x02 \x01(\v2\x19.google.protobuf.DurationB\v\xbaH\b\xc8\x01\x01\xaa\x01\x02*\x00R\x0euploadTokenTtl\x12-\n" +
+	"\x0emax_size_bytes\x18\x03 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\fmaxSizeBytes\"\x88\x05\n" +
 	"\tTransport\x126\n" +
 	"\x04http\x18\x01 \x01(\v2\x1a.kratos.api.Transport.HTTPB\x06\xbaH\x03\xc8\x01\x01R\x04http\x126\n" +
 	"\x04grpc\x18\x02 \x01(\v2\x1a.kratos.api.Transport.GRPCB\x06\xbaH\x03\xc8\x01\x01R\x04grpc\x12B\n" +

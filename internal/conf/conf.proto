@@ -28,6 +28,10 @@ message Image {
     (buf.validate.field).required = true,
     (buf.validate.field).duration.gt = {}
   ];
+
+  int64 max_size_bytes = 3 [
+    (buf.validate.field).int64.gt = 0
+  ];
 }
 
 message Transport {
