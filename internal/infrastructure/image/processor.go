@@ -1,4 +1,4 @@
-package processing
+package image
 
 import (
 	"context"
@@ -11,21 +11,21 @@ import (
 	"github.com/davidbyttow/govips/v2/vips"
 )
 
-var _ port.ImageProcessor = (*imageProcessor)(nil)
+var _ port.ImageProcessor = (*processor)(nil)
 
-type imageProcessor struct {
+type processor struct {
 	log *slog.Logger
 }
 
-func NewImageProcessor(
+func NewProcessor(
 	log *slog.Logger,
 ) port.ImageProcessor {
-	return &imageProcessor{
+	return &processor{
 		log: log,
 	}
 }
 
-func (p *imageProcessor) Process(ctx context.Context, src io.Reader, dst io.Writer, width vo.ImageWidth, height vo.ImageHeight, format vo.ImageFormat) error {
+func (p *processor) Process(ctx context.Context, src io.Reader, dst io.Writer, width vo.ImageWidth, height vo.ImageHeight, format vo.ImageFormat) error {
 	data, err := io.ReadAll(src)
 	if err != nil {
 		p.log.ErrorContext(ctx,

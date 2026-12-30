@@ -47,9 +47,9 @@ func NewErrorMapper() ErrorMapper {
 					)
 
 				// Application Port
-				case errors.Is(err, applicationport.ErrUploadTokenInvalid):
+				case errors.Is(err, applicationport.ErrImageUploadTokenInvalid):
 					return reply, kerrors.Unauthorized("",
-						applicationport.ErrUploadTokenInvalid.Error(),
+						applicationport.ErrImageUploadTokenInvalid.Error(),
 					)
 
 				// Domain Entity

@@ -27,13 +27,13 @@ type GetImageHandler Handler[GetImage, GetImageResult]
 type getImageHandler struct {
 	imageQuery         Image
 	storage            port.Storage
-	uploadTokenManager port.UploadTokenManager
+	uploadTokenManager port.ImageUploadTokenManager
 }
 
 func NewGetImageHandler(
 	imageQuery Image,
 	storage port.Storage,
-	uploadTokenManager port.UploadTokenManager,
+	uploadTokenManager port.ImageUploadTokenManager,
 ) GetImageHandler {
 	return &getImageHandler{
 		imageQuery:         imageQuery,

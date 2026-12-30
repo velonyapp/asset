@@ -7,7 +7,7 @@ import "buf/validate/validate.proto";
 import "google/protobuf/duration.proto";
 
 message Bootstrap {
-  Auth auth = 1 [
+  Image image = 2 [
     (buf.validate.field).required = true
   ];
   Transport transport = 12 [
@@ -19,20 +19,14 @@ message Bootstrap {
   Telemetry telemetry = 15;
 }
 
-message Auth {
-  message UploadToken {
-    string secret = 1 [
-      (buf.validate.field).string.min_bytes = 32
-    ];
+message Image {
+  string upload_token_secret = 1 [
+    (buf.validate.field).string.min_bytes = 32
+  ];
 
-    google.protobuf.Duration ttl = 2 [
-      (buf.validate.field).required = true,
-      (buf.validate.field).duration.gt = {}
-    ];
-  }
-
-  UploadToken upload_token = 1 [
-    (buf.validate.field).required = true
+  google.protobuf.Duration upload_token_ttl = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).duration.gt = {}
   ];
 }
 

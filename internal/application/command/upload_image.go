@@ -35,7 +35,7 @@ type uploadImageHandler struct {
 	unitOfWork         port.UnitOfWork
 	storage            port.Storage
 	imageProcessor     port.ImageProcessor
-	uploadTokenManager port.UploadTokenManager
+	uploadTokenManager port.ImageUploadTokenManager
 }
 
 func NewUploadImageHandler(
@@ -43,7 +43,7 @@ func NewUploadImageHandler(
 	unitOfWork port.UnitOfWork,
 	storage port.Storage,
 	imageProcessor port.ImageProcessor,
-	uploadTokenManager port.UploadTokenManager,
+	uploadTokenManager port.ImageUploadTokenManager,
 ) UploadImageHandler {
 	return &uploadImageHandler{
 		imageRepo:          imageRepo,

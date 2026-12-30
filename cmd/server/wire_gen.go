@@ -12,11 +12,10 @@ import (
 	"github.com/velonyapp/asset/internal/application/domainevent"
 	"github.com/velonyapp/asset/internal/application/query"
 	"github.com/velonyapp/asset/internal/conf"
-	"github.com/velonyapp/asset/internal/infrastructure/auth"
 	"github.com/velonyapp/asset/internal/infrastructure/data/mysql"
 	"github.com/velonyapp/asset/internal/infrastructure/data/s3"
+	"github.com/velonyapp/asset/internal/infrastructure/image"
 	"github.com/velonyapp/asset/internal/infrastructure/messaging/protobuf"
-	"github.com/velonyapp/asset/internal/infrastructure/processing"
 	"github.com/velonyapp/asset/internal/presentation/middleware"
 	"github.com/velonyapp/asset/internal/presentation/service"
 	"github.com/velonyapp/asset/internal/presentation/transport"
@@ -30,7 +29,7 @@ import (
 // Injectors from wire.go:
 
 // wireApp init kratos application.
-func wireApp(confAuth *conf.Auth, data *conf.Data, confTransport *conf.Transport, logger *slog.Logger) (*kratos.App, func(), error) {
+func wireApp(confImage *conf.Image, data *conf.Data, confTransport *conf.Transport, logger *slog.Logger) (*kratos.App, func(), error) {
 	db, err := mysql.NewConnection(data, logger)
 	if err != nil {
 		return nil, nil, err
@@ -41,21 +40,21 @@ func wireApp(confAuth *conf.Auth, data *conf.Data, confTransport *conf.Transport
 	imageActiveHandler := domainevent.NewImageActiveHandler(eventPublisher)
 	imageDeletedHandler := domainevent.NewImageDeletedHandler(eventPublisher)
 	dispatcher := domainevent.NewDispatcher(imageCreatedHandler, imageActiveHandler, imageDeletedHandler)
-	image := mysql.NewImageRepo(db, dispatcher, logger)
+	repoImage := mysql.NewImageRepo(db, dispatcher, logger)
 	unitOfWork := mysql.NewUnitOfWork(db)
 	client, err := s3.NewClient(data, logger)
 	if err != nil {
 		return nil, nil, err
 	}
 	storage := s3.NewStorage(client, data, logger)
-	uploadTokenManager := auth.NewUploadTokenManager(confAuth)
-	createImageHandler := command.NewCreateImageHandler(image, unitOfWork, storage, uploadTokenManager)
-	deleteImageHandler := command.NewDeleteImageHandler(image, unitOfWork, storage)
-	imageProcessor := processing.NewImageProcessor(logger)
-	uploadImageHandler := command.NewUploadImageHandler(image, unitOfWork, storage, imageProcessor, uploadTokenManager)
+	imageUploadTokenManager := image.NewUploadTokenManager(confImage)
+	createImageHandler := command.NewCreateImageHandler(repoImage, unitOfWork, storage, imageUploadTokenManager)
+	deleteImageHandler := command.NewDeleteImageHandler(repoImage, unitOfWork, storage)
+	imageProcessor := image.NewProcessor(logger)
+	uploadImageHandler := command.NewUploadImageHandler(repoImage, unitOfWork, storage, imageProcessor, imageUploadTokenManager)
 	bus := command.NewBus(createImageHandler, deleteImageHandler, uploadImageHandler)
 	queryImage := mysql.NewImageQuery(db, logger)
-	getImageHandler := query.NewGetImageHandler(queryImage, storage, uploadTokenManager)
+	getImageHandler := query.NewGetImageHandler(queryImage, storage, imageUploadTokenManager)
 	queryBus := query.NewBus(getImageHandler)
 	api := service.NewAPI(bus, queryBus)
 	tracing := middleware.NewTracing()

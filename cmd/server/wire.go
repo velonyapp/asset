@@ -19,7 +19,7 @@ import (
 
 // wireApp init kratos application.
 func wireApp(
-	*conf.Auth,
+	*conf.Image,
 	*conf.Data,
 	*conf.Transport,
 	*slog.Logger,

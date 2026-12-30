@@ -37,14 +37,14 @@ type createImageHandler struct {
 	imageRepo          repo.Image
 	unitOfWork         port.UnitOfWork
 	storage            port.Storage
-	uploadTokenManager port.UploadTokenManager
+	uploadTokenManager port.ImageUploadTokenManager
 }
 
 func NewCreateImageHandler(
 	imageRepo repo.Image,
 	unitOfWork port.UnitOfWork,
 	storage port.Storage,
-	uploadTokenManager port.UploadTokenManager,
+	uploadTokenManager port.ImageUploadTokenManager,
 ) CreateImageHandler {
 	return &createImageHandler{
 		imageRepo:          imageRepo,
